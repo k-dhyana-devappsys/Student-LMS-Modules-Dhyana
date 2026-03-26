@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.pytest_cache/
+.mypy_cache/
+
+# Secrets
+.secrets.baseline
+
+# Docker
+docker-compose.override.yml
+
+# MinIO data (local dev)
+minio_data/
+
+# Alembic
+alembic/__pycache__/
+
+# AI Eval reports
+eval_reports/
+
+# Ignore personal planning folder
+Dhyana_Plan/
