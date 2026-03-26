@@ -18,12 +18,8 @@ from fastapi import HTTPException, status
 
 from src.shared.base_service import BaseService
 from src.shared.utils.security import hash_password
-from src.modules.users.repository import UserRepository
+from src.modules.users.repository import UserRepository, BulkImportTaskRepository
 from src.modules.users.schemas import BulkImportResult, BulkImportStatus
-
-
-#add this to store in memory task
-_BULK_IMPORT_TASKS: dict[uuid.UUID, BulkImportStatus] = {}
 
 
 def _generate_password(length: int = 16) -> str:
@@ -35,9 +31,10 @@ def _generate_password(length: int = 16) -> str:
 class UserService(BaseService):
     """Service layer for user management operations."""
 
-    def __init__(self, repository: UserRepository) -> None:
+    def __init__(self, repository: UserRepository, task_repository: BulkImportTaskRepository) -> None:
         super().__init__()
         self.repository = repository
+        self.task_repository = task_repository
 
 
     async def list_users(
@@ -156,14 +153,9 @@ class UserService(BaseService):
 
 
     async def bulk_import_start(
-        self, file_contents: bytes, send_invites: bool = True
-    ) -> BulkImportStatus:
-        """Parse the CSV, count rows, fire off background processing,
-        and return an initial task status immediately.
-
-        The actual row processing runs in-process here for simplicity; in
-        production this would be dispatched to a Celery task.
-        """
+        self, file_contents: bytes, created_by: uuid.UUID, send_invites: bool = True
+    ) -> Any:
+        """Parse the CSV, count rows, create a DB task record, and return it."""
         self.logger.info("bulk_import_started")
 
         try:
@@ -175,78 +167,76 @@ class UserService(BaseService):
                 detail=f"Could not parse CSV: {exc}",
             )
 
-        task_id = uuid.uuid4()
+        task_uuid = str(uuid.uuid4())
         total_rows = len(reader)
 
-        task = BulkImportStatus(
-            task_id=task_id,
-            status="processing",
-            total_rows=total_rows,
-        )
-        _BULK_IMPORT_TASKS[task_id] = task
+        task_record = await self.task_repository.create({
+            "task_id": task_uuid,
+            "status": "processing",
+            "total_records": total_rows,
+            "created_by": created_by
+        })
 
         # Process synchronously (replace with Celery delay in production)
-        await self._process_bulk_import(task_id, reader, send_invites)
+        await self._process_bulk_import(task_uuid, reader, send_invites)
 
-        return _BULK_IMPORT_TASKS[task_id]
+        # Refresh for latest status after processing
+        return await self.task_repository.get_by_task_id(task_uuid)
 
     async def _process_bulk_import(
         self,
-        task_id: uuid.UUID,
+        task_id: str,
         rows: list[dict],
         send_invites: bool,
     ) -> None:
-        """Internal: process CSV rows and update the task status object."""
-        task = _BULK_IMPORT_TASKS[task_id]
+        """Internal: process CSV rows and update the task status in DB."""
+        task = await self.task_repository.get_by_task_id(task_id)
+        if not task:
+            return
+
         required_fields = {"email", "first_name", "last_name"}
         valid_rows: list[dict[str, Any]] = []
         seen_emails: set[str] = set()
-
-        from src.modules.users.schemas import BulkImportErrorDetail
+        errors: list[dict] = []
+        skipped = 0
 
         for i, row in enumerate(rows, start=2):
             missing = required_fields - {k for k, v in row.items() if v and v.strip()}
             if missing:
-                task.errors.append(
-                    BulkImportErrorDetail(
-                        row=i,
-                        email=row.get("email", ""),
-                        error=f"Missing fields: {sorted(missing)}",
-                    )
-                )
-                task.skipped += 1
+                errors.append({
+                    "row": i,
+                    "email": row.get("email", ""),
+                    "error": f"Missing fields: {sorted(missing)}",
+                })
+                skipped += 1
                 continue
 
             email = row["email"].strip().lower()
             if email in seen_emails:
-                task.errors.append(
-                    BulkImportErrorDetail(row=i, email=email, error="Duplicate email in file")
-                )
-                task.skipped += 1
+                errors.append({"row": i, "email": email, "error": "Duplicate email in file"})
+                skipped += 1
                 continue
 
             existing = await self.repository.get_user_by_email(email)
             if existing:
-                task.errors.append(
-                    BulkImportErrorDetail(row=i, email=email, error="Duplicate email")
-                )
-                task.skipped += 1
+                errors.append({"row": i, "email": email, "error": "Duplicate email"})
+                skipped += 1
                 continue
 
             seen_emails.add(email)
             raw_password = (row.get("password") or "").strip() or _generate_password()
-            valid_rows.append(
-                {
-                    "email": email,
-                    "first_name": row["first_name"].strip(),
-                    "last_name": row["last_name"].strip(),
-                    "hashed_password": hash_password(raw_password),
-                    "org_id": None,
-                    "_role": (row.get("role") or "learner").strip() or "learner",
-                    "_cohort": (row.get("cohort") or "").strip(),
-                }
-            )
+            valid_rows.append({
+                "email": email,
+                "first_name": row["first_name"].strip(),
+                "last_name": row["last_name"].strip(),
+                "hashed_password": hash_password(raw_password),
+                "org_id": None,
+                "_role": (row.get("role") or "learner").strip() or "learner",
+                "_cohort": (row.get("cohort") or "").strip(),
+            })
 
+        created_count = 0
+        failed_count = 0
         if valid_rows:
             role_col = [r.pop("_role") for r in valid_rows]
             _cohort_col = [r.pop("_cohort") for r in valid_rows]
@@ -256,25 +246,33 @@ class UserService(BaseService):
                     try:
                         await self.repository.assign_role(user, role_name)
                     except ValueError:
-                        task.errors.append(
-                            BulkImportErrorDetail(
-                                row=0,
-                                email=user.email,
-                                error=f"Role '{role_name}' not found",
-                            )
-                        )
-                task.created = len(users)
+                        errors.append({
+                            "row": 0,
+                            "email": user.email,
+                            "error": f"Role '{role_name}' not found",
+                        })
+                created_count = len(users)
             except Exception as exc:
-                task.failed += len(valid_rows)
+                failed_count = len(valid_rows)
                 self.logger.error("bulk_import_db_error", error=str(exc))
 
-        task.failed = len(task.errors) - task.skipped if len(task.errors) > task.skipped else 0
-        task.status = "completed"
-        self.logger.info("bulk_import_done", task_id=task_id, created=task.created)
+        # Update persistent task record
+        await self.task_repository.update(task.id, {
+            "status": "completed",
+            "processed_records": created_count,
+            "failed_records": failed_count + (len(errors) - skipped),
+            "results": {
+                "created": created_count,
+                "failed": failed_count,
+                "skipped": skipped,
+                "errors": errors
+            }
+        })
+        self.logger.info("bulk_import_done", task_id=task_id, created=created_count)
 
-    async def get_bulk_import_status(self, task_id: uuid.UUID) -> BulkImportStatus:
-        """Retrieve the status of a bulk-import task."""
-        task = _BULK_IMPORT_TASKS.get(task_id)
+    async def get_bulk_import_status(self, task_id: uuid.UUID) -> Any:
+        """Retrieve the status of a bulk-import task from DB."""
+        task = await self.task_repository.get_by_task_id(str(task_id))
         if task is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

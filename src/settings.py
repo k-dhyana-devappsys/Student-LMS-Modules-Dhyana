@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
 
     # --- CORS ---
-    CORS_ORIGINS: list[str] = ["http://localhost:3000"]
+    CORS_ORIGINS: list[str] = ["http://localhost:*"]
 
     # --- Storage (S3/MinIO) ---
     S3_ENDPOINT_URL: str = "http://localhost:9000"

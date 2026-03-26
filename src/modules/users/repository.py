@@ -13,7 +13,15 @@ from sqlalchemy.orm import selectinload
 
 from src.shared.base_repository import BaseRepository
 from src.shared.pagination import paginate_offset
-from src.modules.users.models import User, Role, LearnerProfile, Organization, Cohort, UserCohort  # ← all from users
+from src.modules.users.models import (
+    User,
+    Role,
+    LearnerProfile,
+    Organization,
+    Cohort,
+    UserCohort,
+    BulkImportTask,
+)
 
 
 class UserRepository(BaseRepository[User]):
@@ -362,3 +370,31 @@ class UserRepository(BaseRepository[User]):
                 }
             )
         return results
+
+
+class BulkImportTaskRepository(BaseRepository[BulkImportTask]):
+    """Repository for managing asynchronous bulk import task records."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        super().__init__(session, BulkImportTask)
+
+    async def get_by_task_id(self, task_id: str) -> BulkImportTask | None:
+        """Fetch a task record by its unique string-based task_id."""
+        stmt = select(BulkImportTask).where(
+            BulkImportTask.task_id == task_id,
+            BulkImportTask.is_deleted.is_(False),
+        )
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
+class BulkImportTaskRepository(BaseRepository[BulkImportTask]):
+    """Repository for bulk import task tracking."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        super().__init__(session, BulkImportTask)
+
+    async def get_by_task_id(self, task_id: str) -> BulkImportTask | None:
+        """Fetch a task by its unique string task_id."""
+        stmt = select(BulkImportTask).where(BulkImportTask.task_id == task_id)
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()

@@ -193,3 +193,24 @@ class UserCohort(BaseModel):
     __table_args__ = (
         UniqueConstraint("user_id", "cohort_id", name="uq_user_cohort"),
     )
+
+
+class BulkImportTask(BaseModel):
+    """Tracks asynchronous bulk data import operations (e.g. CSV user import)."""
+
+    __tablename__ = "bulk_import_tasks"
+
+    task_id: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(20), default="pending", nullable=False
+    )  # pending, processing, completed, failed
+    total_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    processed_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    failed_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    results: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+
+    creator: Mapped["User"] = relationship("User", foreign_keys=[created_by])

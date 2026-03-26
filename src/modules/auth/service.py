@@ -10,7 +10,6 @@ from fastapi import HTTPException, status
 from src.modules.users.models import User, RefreshToken, Role, Permission
 
 from src.modules.auth.repository import AuthRepository
-from src.modules.auth.models import User, RefreshToken, Role, Permission
 from src.modules.auth.exceptions import (
     InvalidCredentialsError,
     AccountDisabledError,

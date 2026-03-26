@@ -18,36 +18,65 @@ class BaseRepository[T: BaseModel]:
         self.session = session
         self.model = model
 
-    async def get_by_id(self, entity_id: uuid.UUID) -> T | None:
+    async def get_by_id(self, entity_id: uuid.UUID, options: list[Any] | None = None) -> T | None:
+        """Fetch by ID with an optional list of loader options (selectinload, etc)."""
         stmt = select(self.model).where(
             self.model.id == entity_id,
             self.model.is_deleted.is_(False),
         )
+        if options:
+            stmt = stmt.options(*options)
+        
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def list_all(
-        self, *, offset: int = 0, limit: int = 20, **filters: Any
-    ) -> list[T]:
+    async def list_all_paginated(
+        self, *, page: int = 1, page_size: int = 20, options: list[Any] | None = None, **filters: Any
+    ) -> dict[str, Any]:
+        """Generic paginated listing with filters. Uses shared pagination utility."""
+        from src.shared.pagination import paginate_offset
         stmt = select(self.model).where(self.model.is_deleted.is_(False))
+        
+        if options:
+            stmt = stmt.options(*options)
+            
         for field, value in filters.items():
-            if hasattr(self.model, field):
+            if hasattr(self.model, field) and value is not None:
                 stmt = stmt.where(getattr(self.model, field) == value)
-        stmt = stmt.offset(offset).limit(limit)
-        result = await self.session.execute(stmt)
-        return list(result.scalars().all())
+        
+        # Default order by created_at desc if it exists
+        if hasattr(self.model, "created_at"):
+            stmt = stmt.order_by(getattr(self.model, "created_at").desc())
+            
+        return await paginate_offset(self.session, stmt, page=page, page_size=page_size)
 
-    async def create(self, entity: T) -> T:
+    async def create(self, data: dict[str, Any]) -> T:
+        """Instantiate from dict, add to session, and flush."""
+        entity = self.model(**data)
         self.session.add(entity)
         await self.session.flush()
+        await self.session.refresh(entity)
         return entity
 
-    async def update(self, entity: T) -> T:
+    async def update(self, entity_id: uuid.UUID, data: dict[str, Any]) -> T | None:
+        """Partial update by ID. Returns updated entity or None."""
+        entity = await self.get_by_id(entity_id)
+        if not entity:
+            return None
+        
+        for field, value in data.items():
+            if hasattr(entity, field) and value is not None:
+                setattr(entity, field, value)
+        
         await self.session.flush()
+        await self.session.refresh(entity)
         return entity
 
-    async def soft_delete(self, entity_id: uuid.UUID) -> None:
+    async def soft_delete(self, entity_id: uuid.UUID) -> bool:
+        """Set is_deleted=True. Returns True if found."""
         entity = await self.get_by_id(entity_id)
         if entity:
             entity.is_deleted = True  # type: ignore[assignment]
             await self.session.flush()
+            return True
+        return False

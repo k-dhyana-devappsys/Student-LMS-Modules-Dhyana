@@ -19,7 +19,7 @@ from src.dependencies import (
     require_permission,
 )
 from src.modules.auth.repository import AuthRepository
-from src.modules.auth.models import User
+from src.modules.users.models import User
 from src.modules.auth.exceptions import (
     TokenExpiredError,
     InvalidTokenError,

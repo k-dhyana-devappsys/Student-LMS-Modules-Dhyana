@@ -6,8 +6,6 @@ from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.shared.base_repository import BaseRepository
-from src.modules.auth.models import User, RefreshToken, Role, Permission
-
 from src.modules.users.models import User, RefreshToken, Role, Permission
 
 class AuthRepository(BaseRepository[User]):

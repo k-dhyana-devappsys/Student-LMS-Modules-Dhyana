@@ -7,8 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies import get_db, get_current_user          # ← shared deps
 from src.modules.users.models import User                       # ← users domain
-from src.modules.users.repository import UserRepository
+from src.modules.users.repository import UserRepository, BulkImportTaskRepository
 from src.modules.users.schemas import (
+    BulkImportErrorDetail,
     BulkImportStatus,
     BulkImportTask,
     CohortCreateRequest,
@@ -36,7 +37,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 def get_user_service(db: AsyncSession = Depends(get_db)) -> UserService:
-    return UserService(UserRepository(db))
+    return UserService(UserRepository(db), BulkImportTaskRepository(db))
 
 
 @router.get("", response_model=PaginatedUsersResponse)
@@ -90,11 +91,11 @@ async def bulk_import_users(
             detail="Only CSV files are accepted.",
         )
     contents = await file.read()
-    task_status = await service.bulk_import_start(contents, send_invites=send_invites)
+    task = await service.bulk_import_start(contents, _current_user.id, send_invites=send_invites)
     return BulkImportTask(
-        task_id=task_status.task_id,
-        total_rows=task_status.total_rows,
-        status=task_status.status,
+        task_id=task.task_id,
+        total_rows=task.total_records,
+        status=task.status,
     )
 
 
@@ -105,7 +106,19 @@ async def get_bulk_import_status(
     _current_user: User = Depends(get_current_user),
 ) -> BulkImportStatus:
     """Poll the status of a bulk-import job."""
-    return await service.get_bulk_import_status(task_id)
+    task = await service.get_bulk_import_status(task_id)
+
+    # Map persistent results back to the status schema
+    results = task.results or {}
+    return BulkImportStatus(
+        task_id=task.task_id,
+        status=task.status,
+        total_rows=task.total_records,
+        created=task.processed_records,
+        failed=task.failed_records,
+        skipped=results.get("skipped", 0),
+        errors=[BulkImportErrorDetail(**e) for e in results.get("errors", [])]
+    )
 
 
 @router.get("/organizations", response_model=PaginatedOrgsResponse)

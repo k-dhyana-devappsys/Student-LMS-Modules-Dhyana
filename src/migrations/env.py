@@ -3,7 +3,6 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
-from src.modules.auth.models import *
 from src.modules.users.models import *
 from src.modules.assessments.models import *
 from src.modules.billing.models import *
