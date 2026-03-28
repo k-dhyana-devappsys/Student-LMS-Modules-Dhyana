@@ -1,0 +1,10 @@
+{
+    "first_name": "Dummy",
+    "last_name": "OrgTest",
+    "email": "dummy_org_test@lms.com",
+    "password": "password123",
+    "roll_number": "DUMMY001",
+    "batch": "Batch-2026",
+    "role": "learner",
+    "org_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}

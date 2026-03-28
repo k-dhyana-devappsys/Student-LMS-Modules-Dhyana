@@ -13,6 +13,7 @@ from src.modules.gamification.models import *
 from src.modules.labs.models import *
 from src.modules.proctoring.models import *
 from src.modules.progress.models import *
+from src.modules.auth.models import *
 
 from alembic import context
 

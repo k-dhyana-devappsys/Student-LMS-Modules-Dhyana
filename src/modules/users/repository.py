@@ -40,17 +40,20 @@ class UserRepository(BaseRepository[User]):
         page: int = 1,
         page_size: int = 20,
         role: str | None = None,
-        org_id: uuid.UUID | None = None,
+        organization_id: uuid.UUID | None = None,
+        cohort_id: uuid.UUID | None = None,
     ) -> dict:
-        """Paginated user listing with optional role and org filters."""
+        """Paginated user listing with optional role, org, and cohort filters."""
         stmt = (
             select(User)
             .where(User.is_deleted.is_(False))
             .options(selectinload(User.roles))
             .order_by(User.created_at.desc())
         )
-        if org_id is not None:
-            stmt = stmt.where(User.org_id == org_id)
+        if organization_id is not None:
+            stmt = stmt.where(User.organization_id == organization_id)
+        if cohort_id is not None:
+            stmt = stmt.join(User.cohorts).where(Cohort.id == cohort_id)
         if role is not None:
             stmt = stmt.join(User.roles).where(Role.name == role)
 
@@ -80,6 +83,21 @@ class UserRepository(BaseRepository[User]):
         user = User(**user_data)
         self.session.add(user)
         await self.session.flush()
+        await self.session.refresh(user)
+        return user
+
+    async def create_user_with_profile(
+        self, user_data: dict[str, Any], profile_data: dict[str, Any]
+    ) -> User:
+        """Atomic user + learner profile creation."""
+        user = User(**user_data)
+        self.session.add(user)
+        await self.session.flush()  # Get user.id
+        
+        profile = LearnerProfile(user_id=user.id, **profile_data)
+        self.session.add(profile)
+        await self.session.flush()
+        
         await self.session.refresh(user)
         return user
 
@@ -118,7 +136,7 @@ class UserRepository(BaseRepository[User]):
         await self.session.flush()
         return users
 
-    async def get_by_user_id(self, user_id: uuid.UUID) -> LearnerProfile | None:
+    async def get_user_profile(self, user_id: uuid.UUID) -> LearnerProfile | None:
         """Fetch learner profile by user ID."""
         stmt = select(LearnerProfile).where(LearnerProfile.user_id == user_id)
         result = await self.session.execute(stmt)
@@ -210,6 +228,17 @@ class UserRepository(BaseRepository[User]):
         result = await self.session.execute(stmt)
         await self.session.flush()
         return result.rowcount > 0
+
+    async def get_cohort_members(self, cohort_id: uuid.UUID) -> list[User]:
+        """Fetch all users belonging to a cohort."""
+        stmt = (
+            select(User)
+            .join(UserCohort, UserCohort.user_id == User.id)
+            .options(selectinload(User.roles))
+            .where(UserCohort.cohort_id == cohort_id, User.is_deleted.is_(False))
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
 
     # ------------------------------------------------------------------
     # Organization queries
@@ -316,7 +345,7 @@ class UserRepository(BaseRepository[User]):
         )
         base_filter = "u.is_deleted = FALSE AND u.is_active = TRUE"
         if org_id:
-            base_filter += " AND u.org_id = :org_id"
+            base_filter += " AND u.organization_id = :org_id"
         if available is not None:
             base_filter += " AND lp.preferences->>'available' = :available"
 
@@ -384,17 +413,5 @@ class BulkImportTaskRepository(BaseRepository[BulkImportTask]):
             BulkImportTask.task_id == task_id,
             BulkImportTask.is_deleted.is_(False),
         )
-        result = await self.session.execute(stmt)
-        return result.scalar_one_or_none()
-
-class BulkImportTaskRepository(BaseRepository[BulkImportTask]):
-    """Repository for bulk import task tracking."""
-
-    def __init__(self, session: AsyncSession) -> None:
-        super().__init__(session, BulkImportTask)
-
-    async def get_by_task_id(self, task_id: str) -> BulkImportTask | None:
-        """Fetch a task by its unique string task_id."""
-        stmt = select(BulkImportTask).where(BulkImportTask.task_id == task_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()

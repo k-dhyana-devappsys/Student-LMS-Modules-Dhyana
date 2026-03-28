@@ -84,3 +84,8 @@ def decode_jwt_token(token: str) -> dict[str, Any]:
 def generate_opaque_token() -> str:
     """Generate a secure opaque string for refresh tokens."""
     return uuid.uuid4().hex
+
+
+def hash_token(token: str) -> str:
+    """Hash a token string using SHA256."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

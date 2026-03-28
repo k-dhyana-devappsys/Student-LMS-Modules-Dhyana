@@ -1,0 +1,10 @@
+{
+    "first_name": "Frontend",
+    "last_name": "User",
+    "email": "frontend_user@lms.com",
+    "password": "password123",
+    "roll_number": "ROLL001",
+    "batch": "Batch-2026",
+    "role": "learner",
+    "org_id": "d09e0d26-db31-44da-ae72-f05a96f5479e"
+}

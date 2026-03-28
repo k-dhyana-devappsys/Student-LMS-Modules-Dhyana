@@ -10,13 +10,15 @@ from src.modules.auth.api import router as auth_router
 from src.modules.users.api import router as users_router
 from src.settings import settings
 from src.shared.exception_handlers import register_handlers
-from src.api.v1.health import router as  health_router #my api/v1/health.py to check connection
+from src.api.v1.health import router as  health_router
+from src.shared.middlewares.logging import StructuredLoggingMiddleware
+from src.shared.middlewares.tenant import TenantMiddleware
+from src.shared.events.handlers import register_all_handlers
 
-@asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Startup and shutdown lifecycle events."""
     # --- Startup ---
-    # Initialize DB connection pool, Redis, event bus, etc.
+    register_all_handlers()
     yield
     # --- Shutdown ---
     # Close DB pool, Redis connections, flush telemetry, etc.
@@ -48,7 +50,8 @@ def _register_middleware(app: FastAPI) -> None:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    # TODO: Add structured logging, tracing, rate limiting, tenant middleware
+    app.add_middleware(StructuredLoggingMiddleware)
+    app.add_middleware(TenantMiddleware)
 
 
 

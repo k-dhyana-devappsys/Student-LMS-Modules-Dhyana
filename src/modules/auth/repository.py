@@ -4,9 +4,11 @@ from typing import Any
 
 from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from src.shared.base_repository import BaseRepository
-from src.modules.users.models import User, RefreshToken, Role, Permission
+from src.modules.users.models import User, Role, Permission
+from src.modules.auth.models import RefreshToken
 
 class AuthRepository(BaseRepository[User]):
     """Repository for auth-related database operations."""
@@ -16,16 +18,19 @@ class AuthRepository(BaseRepository[User]):
 
     async def get_user_by_email(self, email: str) -> User | None:
         """Find a user by email address (case-insensitive)."""
-        stmt = select(User).where(
-            func.lower(User.email) == email.lower(),
-            User.is_deleted.is_(False)
+        stmt = (
+            select(User)
+            .options(selectinload(User.roles))
+            .where(
+                func.lower(User.email) == email.lower(),
+                User.is_deleted.is_(False)
+            )
         )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
     async def get_user_by_id(self, user_id: uuid.UUID) -> User | None:
         """Lookup user for token validation with roles pre-loaded."""
-        from sqlalchemy.orm import selectinload
         stmt = (
             select(User)
             .options(selectinload(User.roles))

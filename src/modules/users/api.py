@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, UploadFile, File, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.dependencies import get_db, get_current_user          # ← shared deps
+from src.dependencies import get_db, get_current_user, require_role
 from src.modules.users.models import User                       # ← users domain
 from src.modules.users.repository import UserRepository, BulkImportTaskRepository
 from src.modules.users.schemas import (
@@ -32,6 +32,8 @@ from src.modules.users.schemas import (
     UserUpdateRequest,
 )
 from src.modules.users.service import UserService
+from src.modules.auth.schemas import LoginRequest, TokenResponse
+from src.modules.auth.api import get_auth_service, AuthService
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -45,13 +47,24 @@ async def list_users(
     page: int = Query(1, ge=1, description="Page number, 1-indexed"),
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     role: str | None = Query(None, description="Filter by role name e.g. learner, admin"),
-    org_id: uuid.UUID | None = Query(None, description="Filter by organization UUID"),
+    organization_id: uuid.UUID | None = Query(None, description="Filter by organization UUID", alias="org_id"),
+    cohort_id: uuid.UUID | None = Query(None, description="Filter by cohort UUID"),
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin", "org_admin", "super_admin", "instructor")),
 ) -> PaginatedUsersResponse:
-    """List users with pagination and optional role / org filtering."""
+    """List users with pagination and optional role / org / cohort filtering."""
+    # Scope to current users org if not super_admin
+    effective_org_id = organization_id
+    user_roles = {r.name for r in current_user.roles}
+    if "super_admin" not in user_roles:
+        effective_org_id = current_user.organization_id
+
     result = await service.list_users(
-        page=page, page_size=page_size, role=role, org_id=org_id
+        page=page, 
+        page_size=page_size, 
+        role=role, 
+        organization_id=effective_org_id,
+        cohort_id=cohort_id
     )
     return PaginatedUsersResponse(
         items=[UserProfile.from_user(u) for u in result["items"]],
@@ -66,11 +79,28 @@ async def list_users(
 async def create_user(
     data: UserCreateRequest,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin", "org_admin", "super_admin")),
 ) -> UserProfile:
     """Create a new user account."""
-    user = await service.create_user(data.model_dump())
+    # Non-super-admins must create users inside their own organization.
+    user_roles = {r.name for r in current_user.roles}
+    org_id = current_user.organization_id if "super_admin" not in user_roles else data.org_id
+    
+    # Filter out dummy Swagger/OpenAPI UUID if present.
+    if str(org_id) == "3fa85f64-5717-4562-b3fc-2c963f66afa6":
+        org_id = None
+        data.org_id = None
+
+    user = await service.create_user(data.model_dump(), organization_id=org_id, creator=current_user)
     return UserProfile.from_user(user)
+
+@router.post("/login", response_model=TokenResponse)
+async def student_login(
+    data: LoginRequest,
+    auth_service: AuthService = Depends(get_auth_service)
+):
+    """Authenticate student and return JWT tokens."""
+    return await auth_service.authenticate(data.email, data.password, "student")
 
 
 @router.post(
@@ -126,9 +156,9 @@ async def list_organizations(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("super_admin", "admin")),
 ) -> PaginatedOrgsResponse:
-    """List all organizations."""
+    """List all organizations (super_admin or admin only)."""
     result = await service.list_organizations(page=page, page_size=page_size)
     return PaginatedOrgsResponse(
         items=[OrganizationSchema.from_org(o) for o in result["items"]],
@@ -147,9 +177,9 @@ async def list_organizations(
 async def create_organization(
     data: OrganizationCreateRequest,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_role("super_admin")),
 ) -> OrganizationSchema:
-    """Create a new organization."""
+    """Create a new organization (super_admin only)."""
     org = await service.create_organization(data.model_dump())
     return OrganizationSchema.from_org(org)
 
@@ -182,9 +212,9 @@ async def update_organization(
     org_id: uuid.UUID,
     data: OrganizationUpdateRequest,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_role("super_admin")),
 ) -> OrganizationSchema:
-    """Partially update an organization."""
+    """Partially update an organization (super_admin only)."""
     org = await service.update_organization(org_id, data.model_dump(exclude_none=True))
     return OrganizationSchema.from_org(org)
 
@@ -205,14 +235,19 @@ async def get_organization_subtree(
 async def list_cohorts(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    org_id: uuid.UUID | None = Query(None, description="Filter by organization"),
+    organization_id: uuid.UUID | None = Query(None, description="Filter by organization", alias="org_id"),
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin", "org_admin", "instructor", "super_admin")),
 ) -> PaginatedCohortsResponse:
-    """List cohorts."""
-    result = await service.list_cohorts(page=page, page_size=page_size, org_id=org_id)
+    """List cohorts with tenant scoping."""
+    effective_org_id = organization_id
+    user_roles = {r.name for r in current_user.roles}
+    if "super_admin" not in user_roles:
+        effective_org_id = current_user.organization_id
+
+    result = await service.list_cohorts(page=page, page_size=page_size, org_id=effective_org_id)
     return PaginatedCohortsResponse(
-        items=[CohortSchema.from_cohort(c) for c in result["items"]],
+        items=[CohortSchema.from_cohort(c, member_count=len(c.members)) for c in result["items"]],
         total=result["total"],
         page=result["page"],
         page_size=result["page_size"],
@@ -243,7 +278,7 @@ async def get_cohort(
 ) -> CohortSchema:
     """Get single cohort details."""
     cohort = await service.get_cohort(cohort_id)
-    return CohortSchema.from_cohort(cohort)
+    return CohortSchema.from_cohort(cohort, member_count=len(cohort.members))
 
 
 @router.patch("/cohorts/{cohort_id}", response_model=CohortSchema)
@@ -288,19 +323,25 @@ async def remove_cohort_member(
 async def search_by_skills(
     skills: str = Query(..., description="Comma-separated skill slugs"),
     min_mastery: float = Query(0.5, ge=0.0, le=1.0),
-    org_id: uuid.UUID | None = Query(None),
+    organization_id: uuid.UUID | None = Query(None, alias="org_id"),
     available: bool | None = Query(None),
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> SkillSearchResponse:
     """Find users with specific skill sets."""
+    # Scope to current users org if not super_admin
+    effective_org_id = organization_id
+    user_roles = {r.name for r in current_user.roles}
+    if "super_admin" not in user_roles:
+        effective_org_id = current_user.organization_id
+
     skill_slugs = [s.strip() for s in skills.split(",") if s.strip()]
     if not skill_slugs:
         raise HTTPException(status_code=400, detail="Skills required.")
     results = await service.search_by_skills(
         skill_slugs=skill_slugs,
         min_mastery=min_mastery,
-        org_id=org_id,
+        org_id=effective_org_id,
         available=available,
     )
     return SkillSearchResponse(
@@ -313,7 +354,7 @@ async def search_by_skills(
 async def get_user(
     user_id: uuid.UUID,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_role("admin", "org_admin", "super_admin", "instructor", "learner")),
 ) -> UserProfile:
     """Retrieve a single user profile."""
     user = await service.get_user(user_id)
@@ -325,9 +366,21 @@ async def update_user(
     user_id: uuid.UUID,
     data: UserUpdateRequest,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> UserProfile:
-    """Partial-update a user profile."""
+    """Partial-update a user profile (Admin or Self)."""
+    user_roles = {r.name for r in current_user.roles}
+    is_admin = "super_admin" in user_roles or "admin" in user_roles
+    is_self = current_user.id == user_id
+    
+    if not is_admin and not is_self:
+        if "org_admin" in user_roles:
+            target_user = await service.get_user(user_id)
+            if target_user.organization_id != current_user.organization_id:
+                raise HTTPException(status_code=403, detail="Cannot update user in another organization")
+        else:
+            raise HTTPException(status_code=403, detail="Not authorized to update this user")
+
     user = await service.update_user(user_id, data.model_dump(exclude_none=True))
     return UserProfile.from_user(user)
 
@@ -336,9 +389,9 @@ async def update_user(
 async def delete_user(
     user_id: uuid.UUID,
     service: UserService = Depends(get_user_service),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_role("admin", "org_admin", "super_admin")),
 ) -> None:
-    """Soft-delete a user account."""
+    """Soft-delete a user account (Admin only)."""
     await service.delete_user(user_id)
 
 

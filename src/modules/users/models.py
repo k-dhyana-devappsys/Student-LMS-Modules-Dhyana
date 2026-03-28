@@ -8,11 +8,22 @@ here — not the other way around.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, Table, Column, UniqueConstraint, func
+import enum
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, String, Text, Table, Column, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.shared.base_model import BaseModel
+
+
+class UserRole(str, enum.Enum):
+    """Enumeration of user roles for RBAC."""
+
+    admin = "admin"
+    super_admin = "super_admin"
+    organization_admin = "organization_admin"
+    instructor = "instructor"
+    learner = "learner"
 
 
 user_roles = Table(
@@ -49,6 +60,8 @@ class Organization(BaseModel):
         UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True
     )
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    settings_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     users: Mapped[list["User"]] = relationship("User", back_populates="organization")
@@ -64,6 +77,9 @@ class Cohort(BaseModel):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     organization_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True
+    )
+    instructor_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     max_capacity: Mapped[int | None] = mapped_column(Integer, nullable=True)
     start_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -92,13 +108,24 @@ class User(BaseModel):
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     mfa_secret: Mapped[str | None] = mapped_column(Text, nullable=True)
-    org_id: Mapped[uuid.UUID | None] = mapped_column(
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=True
     )
 
+    # Added fields for RBAC and UI isolation
+    role: Mapped[UserRole] = mapped_column(
+        Enum(UserRole, name="user_role_enum", create_type=False),
+        nullable=False,
+        default=UserRole.learner,
+        index=True,
+    )
+    phone_number: Mapped[str | None] = mapped_column(String(15), nullable=True, index=True)
+    batch: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    roll_number: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
+
     organization: Mapped[Organization | None] = relationship("Organization", back_populates="users")
     roles: Mapped[list["Role"]] = relationship(
-        "Role", secondary=user_roles, back_populates="users"
+        "Role", secondary=user_roles, back_populates="users", lazy="selectin"
     )
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
         "RefreshToken", back_populates="user", cascade="all, delete-orphan"
@@ -121,7 +148,7 @@ class Role(BaseModel):
     permissions_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     users: Mapped[list["User"]] = relationship(
-        "User", secondary=user_roles, back_populates="roles"
+        "User", secondary=user_roles, back_populates="roles", lazy="selectin"
     )
     permissions: Mapped[list["Permission"]] = relationship(
         "Permission", secondary=role_permissions, back_populates="roles"
@@ -143,20 +170,6 @@ class Permission(BaseModel):
     )
 
 
-class RefreshToken(BaseModel):
-    """Tracks issued refresh tokens for rotation and revocation."""
-
-    __tablename__ = "refresh_tokens"
-
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
-    )
-    token_hash: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    is_revoked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    device_info: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    user: Mapped["User"] = relationship("User", back_populates="refresh_tokens")
 class LearnerProfile(BaseModel):
     """Extended profile data for learners (bio, preferences, skills)."""
 
@@ -167,9 +180,10 @@ class LearnerProfile(BaseModel):
     )
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    preferences: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    notification_prefs: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    learner_prefs: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    preferred_language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
     timezone: Mapped[str] = mapped_column(String(50), default="UTC", nullable=False)
-    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
 
     user: Mapped["User"] = relationship("User", back_populates="learner_profile")
 

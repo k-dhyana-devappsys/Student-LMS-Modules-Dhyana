@@ -6,7 +6,7 @@ Defines the data shapes for login requests, token responses, and MFA verificatio
 used across auth API endpoints.
 """
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 
 class LoginRequest(BaseModel):
@@ -14,6 +14,17 @@ class LoginRequest(BaseModel):
 
     TODO: Add field validators for password complexity.
     """
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "email": "admin@lms.com",
+                    "password": "admin123",
+                }
+            ]
+        }
+    )
 
     email: EmailStr
     password: str

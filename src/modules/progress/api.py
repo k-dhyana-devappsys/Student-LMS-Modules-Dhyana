@@ -12,7 +12,7 @@ router = APIRouter(prefix="/progress", tags=["progress"])
 @router.post("/xapi/statements")
 async def receive_xapi_statement():
     """Receive and process an xAPI statement from a content player.
-
+    
     TODO: Validate xAPI statement format, map to internal progress, update aggregates.
     """
     # TODO: Implement xAPI statement ingestion

@@ -28,10 +28,10 @@ async def login(
     auth_service: AuthService = Depends(get_auth_service)
 ):
     """Authenticate user with email/password and return JWT tokens.
-    tokens = await auth_service.authenticate(data.email, data.password)
+    tokens = await auth_service.authenticate(data.email, data.password, "admin")
     return success_response(tokens, "Login successful")
     """
-    return await auth_service.authenticate(data.email, data.password)
+    return await auth_service.authenticate(data.email, data.password, "admin")
 
 
 @router.post("/refresh", response_model=TokenResponse)
