@@ -85,7 +85,11 @@ class Violation(BaseModel):
     severity: Mapped[str] = mapped_column(String(20), default="warning", nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     evidence_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+<<<<<<< HEAD
     extended_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+=======
+    metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+>>>>>>> 3c40219 (chore: initial commit)
     detected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

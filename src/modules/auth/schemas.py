@@ -1,12 +1,19 @@
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """Auth request/response schemas — Pydantic models for authentication payloads.
 
 Defines the data shapes for login requests, token responses, and MFA verification
 used across auth API endpoints.
 """
 
+<<<<<<< HEAD
+from pydantic import BaseModel, ConfigDict, EmailStr
+=======
 from pydantic import BaseModel, EmailStr
+>>>>>>> 3c40219 (chore: initial commit)
 
 
 class LoginRequest(BaseModel):
@@ -15,6 +22,20 @@ class LoginRequest(BaseModel):
     TODO: Add field validators for password complexity.
     """
 
+<<<<<<< HEAD
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "email": "admin@lms.com",
+                    "password": "admin123",
+                }
+            ]
+        }
+    )
+
+=======
+>>>>>>> 3c40219 (chore: initial commit)
     email: EmailStr
     password: str
 
@@ -59,6 +80,7 @@ class OAuthCallbackParams(BaseModel):
     code: str
     state: str
     provider: str = "google"
+<<<<<<< HEAD
 
 
 class ChangePasswordRequest(BaseModel):
@@ -79,3 +101,5 @@ class ResetPasswordRequest(BaseModel):
 
     token: str
     new_password: str
+=======
+>>>>>>> 3c40219 (chore: initial commit)

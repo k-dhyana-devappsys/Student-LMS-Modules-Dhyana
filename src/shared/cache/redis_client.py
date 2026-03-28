@@ -1,13 +1,17 @@
 """Async Redis client with connection pooling."""
+<<<<<<< HEAD
 import logging
 
 from collections.abc import AsyncGenerator
 from typing import Optional
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 
 from redis.asyncio import ConnectionPool, Redis
 
 from src.settings import settings
 
+<<<<<<< HEAD
 logger = logging.getLogger(__name__)
 
 # --- Connection Pool ---
@@ -78,3 +82,11 @@ async def verify_connection() -> bool:
         # Always close — previous version had a leak here (no finally block)
         if client is not None:
             await client.aclose()
+=======
+pool = ConnectionPool.from_url(settings.REDIS_URL, decode_responses=True)
+
+
+async def get_redis() -> Redis:  # type: ignore[type-arg]
+    """Get an async Redis connection from the pool."""
+    return Redis(connection_pool=pool)
+>>>>>>> 3c40219 (chore: initial commit)

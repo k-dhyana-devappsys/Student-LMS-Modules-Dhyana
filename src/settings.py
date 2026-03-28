@@ -1,5 +1,3 @@
-
-
 """Typed configuration from environment variables."""
 
 from pydantic_settings import BaseSettings
@@ -22,8 +20,7 @@ class Settings(BaseSettings):
     WORKERS: int = 1
 
     # --- Database ---
-    DATABASE_URL: str = "postgresql+asyncpg://admin:123456@localhost:9000/lms"
-    DATABASE_POOL_TIMEOUT: int = 30
+    DATABASE_URL: str = "postgresql+asyncpg://lms:lms@localhost:5432/lms"
     DATABASE_POOL_SIZE: int = 20
     DATABASE_MAX_OVERFLOW: int = 10
     DATABASE_ECHO: bool = False
@@ -38,7 +35,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
 
     # --- CORS ---
-    CORS_ORIGINS: list[str] = ["http://localhost:*"]
+    CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     # --- Storage (S3/MinIO) ---
     S3_ENDPOINT_URL: str = "http://localhost:9000"
@@ -75,3 +72,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+

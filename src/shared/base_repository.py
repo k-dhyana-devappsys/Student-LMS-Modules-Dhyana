@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """Generic typed CRUD repository — services never touch SQLAlchemy directly."""
 
 import uuid
@@ -18,12 +21,17 @@ class BaseRepository[T: BaseModel]:
         self.session = session
         self.model = model
 
+<<<<<<< HEAD
     async def get_by_id(self, entity_id: uuid.UUID, options: list[Any] | None = None) -> T | None:
         """Fetch by ID with an optional list of loader options (selectinload, etc)."""
+=======
+    async def get_by_id(self, entity_id: uuid.UUID) -> T | None:
+>>>>>>> 3c40219 (chore: initial commit)
         stmt = select(self.model).where(
             self.model.id == entity_id,
             self.model.is_deleted.is_(False),
         )
+<<<<<<< HEAD
         if options:
             stmt = stmt.options(*options)
         
@@ -74,9 +82,38 @@ class BaseRepository[T: BaseModel]:
 
     async def soft_delete(self, entity_id: uuid.UUID) -> bool:
         """Set is_deleted=True. Returns True if found."""
+=======
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def list_all(
+        self, *, offset: int = 0, limit: int = 20, **filters: Any
+    ) -> list[T]:
+        stmt = select(self.model).where(self.model.is_deleted.is_(False))
+        for field, value in filters.items():
+            if hasattr(self.model, field):
+                stmt = stmt.where(getattr(self.model, field) == value)
+        stmt = stmt.offset(offset).limit(limit)
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def create(self, entity: T) -> T:
+        self.session.add(entity)
+        await self.session.flush()
+        return entity
+
+    async def update(self, entity: T) -> T:
+        await self.session.flush()
+        return entity
+
+    async def soft_delete(self, entity_id: uuid.UUID) -> None:
+>>>>>>> 3c40219 (chore: initial commit)
         entity = await self.get_by_id(entity_id)
         if entity:
             entity.is_deleted = True  # type: ignore[assignment]
             await self.session.flush()
+<<<<<<< HEAD
             return True
         return False
+=======
+>>>>>>> 3c40219 (chore: initial commit)

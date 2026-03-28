@@ -1,5 +1,6 @@
 """Users service — business logic for user lifecycle, cohorts, and organization management.
 
+<<<<<<< HEAD
 Orchestrates user CRUD, bulk imports, cohort assignments, organization
 CRUD and tree operations, and skill-based user search.
 
@@ -12,14 +13,17 @@ import io
 import secrets
 import string
 import uuid
-from typing import Any
+from typing import Any, Sequence
 
+from src.modules.users.models import User, UserRole, Role, Permission
 from fastapi import HTTPException, status
 
 from src.shared.base_service import BaseService
 from src.shared.utils.security import hash_password
 from src.modules.users.repository import UserRepository, BulkImportTaskRepository
 from src.modules.users.schemas import BulkImportResult, BulkImportStatus
+from src.shared.events.bus import event_bus
+from src.modules.users.events import UserCreated, ProfileUpdated, UserDeactivated
 
 
 def _generate_password(length: int = 16) -> str:
@@ -43,19 +47,19 @@ class UserService(BaseService):
         page: int = 1,
         page_size: int = 20,
         role: str | None = None,
-        org_id: uuid.UUID | None = None,
+        organization_id: uuid.UUID | None = None,
+        cohort_id: uuid.UUID | None = None,
     ) -> dict:
         """Return a paginated, filtered list of users."""
-        self.logger.info("list_users", page=page, page_size=page_size, role=role, org_id=org_id)
+        self.logger.info("list_users", page=page, page_size=page_size, role=role, organization_id=organization_id)
         return await self.repository.list_users(
-            page=page, page_size=page_size, role=role, org_id=org_id
+            page=page, page_size=page_size, role=role, organization_id=organization_id, cohort_id=cohort_id
         )
 
-    async def create_user(self, data: dict[str, Any]):
+    async def create_user(self, data: dict[str, Any], organization_id: uuid.UUID | None = None, creator: User | None = None):
         """Create a new user, assign role, optionally assign cohorts.
 
-        - If password is omitted a random one is generated (invite e-mail should
-          be sent downstream via event/task — marked TODO).
+        - If password is omitted a random one is generated.
         - Raises 409 if the email is already registered.
         - Raises 400 if the requested role does not exist.
         """
@@ -68,24 +72,57 @@ class UserService(BaseService):
                 detail="A user with this email already exists.",
             )
 
-        role_name = data.pop("role", "learner")
+        role_name = data.pop("role", UserRole.learner)
+        # Prevent privilege escalation
+        if role_name == UserRole.super_admin:
+            if not creator or creator.role != UserRole.super_admin:
+                 raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Only super_admins can create other super_admins."
+                )
+
         raw_password = data.pop("password", None) or _generate_password()
-        org_id = data.pop("org_id", None)
+        
+        # Pop all possible org_id variants from data to avoid accidental fallback
+        data_org_id = data.pop("organization_id", None) or data.pop("org_id", None)
+        # argument takes precedence over data
+        target_org_id = organization_id if organization_id is not None else data_org_id
         cohort_ids: list[uuid.UUID] = data.pop("cohort_ids", [])
+        
+        # New fields: phone_number, batch
+        phone_number = data.pop("phone_number", None)
+        batch = data.pop("batch", None)
+        roll_number = data.pop("roll_number", None)
+        _ = data.pop("org_id", None)  # Explicitly handled by organization_id argument
+        
+        # Extract profile fields
+        profile_data = {
+            "bio": data.pop("bio", None),
+            "avatar_url": data.pop("avatar_url", None),
+            "timezone": data.pop("timezone", "UTC"),
+            "preferred_language": data.pop("preferred_language", data.pop("language", "en")),
+            "notification_prefs": data.pop("notification_prefs", {}),
+            "learner_prefs": data.pop("learner_prefs", {}),
+        }
 
         user_data: dict[str, Any] = {
             **data,
+            "role": role_name,
+            "phone_number": phone_number,
+            "batch": batch,
             "hashed_password": hash_password(raw_password),
-            "org_id": org_id,
+            "organization_id": target_org_id,
+            "roll_number": roll_number,
         }
 
         try:
-            user = await self.repository.create_user(user_data)
+            # Atomic creation of user + profile
+            user = await self.repository.create_user_with_profile(user_data, profile_data)
             await self.repository.assign_role(user, role_name)
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
-        # Assign to requested cohorts (non-fatal if cohort not found)
+        # Assign to requested cohorts
         if cohort_ids:
             for cid in cohort_ids:
                 try:
@@ -94,6 +131,13 @@ class UserService(BaseService):
                     self.logger.warning("cohort_assignment_failed", cohort_id=cid, user_id=user.id)
 
         self.logger.info("user_created", user_id=user.id)
+        
+        await event_bus.publish(UserCreated(
+            user_id=user.id,
+            email=user.email,
+            role=role_name
+        ))
+        
         return user
 
     async def get_user(self, user_id: uuid.UUID):
@@ -129,14 +173,27 @@ class UserService(BaseService):
             lp = await self.repository.get_by_user_id(user.id)
             if lp is not None:
                 lp_updates: dict[str, Any] = {}
-                for field in ("bio", "avatar_url", "timezone", "language"):
-                    if field in profile_data:
-                        lp_updates[field] = profile_data[field]
+                for src, dst in [("bio", "bio"), ("avatar_url", "avatar_url"), ("timezone", "timezone"), ("language", "preferred_language"), ("preferred_language", "preferred_language")]:
+                    if src in profile_data:
+                        lp_updates[dst] = profile_data[src]
+                
+                if "notification_prefs" in profile_data:
+                    lp_updates["notification_prefs"] = profile_data["notification_prefs"]
+                if "learner_prefs" in profile_data:
+                    lp_updates["learner_prefs"] = profile_data["learner_prefs"]
+
                 if prefs_data:
-                    existing_prefs = lp.preferences or {}
-                    lp_updates["preferences"] = {**existing_prefs, **prefs_data}
+                    # Legacy support for nested preferences
+                    existing_prefs = lp.learner_prefs or {}
+                    lp_updates["learner_prefs"] = {**existing_prefs, **prefs_data}
+                
                 if lp_updates:
                     await self.repository.update_user(lp, lp_updates)  # type: ignore[arg-type]
+
+        await event_bus.publish(ProfileUpdated(
+            user_id=user_id,
+            changed_fields=list(data.keys())
+        ))
 
         return user
 
@@ -149,6 +206,10 @@ class UserService(BaseService):
                 detail="User not found.",
             )
         self.logger.info("user_deleted", user_id=user_id)
+        await event_bus.publish(UserDeactivated(
+            user_id=user_id,
+            reason="Soft delete requested by admin"
+        ))
 
 
 
@@ -229,28 +290,29 @@ class UserService(BaseService):
                 "email": email,
                 "first_name": row["first_name"].strip(),
                 "last_name": row["last_name"].strip(),
+                "phone_number": (row.get("phone_number") or row.get("phone") or "").strip() or None,
+                "batch": int(row["batch"].strip()) if row.get("batch") and row["batch"].strip().isdigit() else None,
                 "hashed_password": hash_password(raw_password),
-                "org_id": None,
-                "_role": (row.get("role") or "learner").strip() or "learner",
+                "organization_id": None, # Will be set during actual create call if needed
+                "role": (row.get("role") or UserRole.learner).strip() or UserRole.learner,
                 "_cohort": (row.get("cohort") or "").strip(),
             })
 
         created_count = 0
         failed_count = 0
         if valid_rows:
-            role_col = [r.pop("_role") for r in valid_rows]
             _cohort_col = [r.pop("_cohort") for r in valid_rows]
             try:
                 users = await self.repository.bulk_create_users(valid_rows)
-                for user, role_name in zip(users, role_col):
+                # Note: bulk_create_users doesn't assign many-to-many roles yet.
+                # If we need those, we'd need to loop and call assign_role, 
+                # but since we have a direct role column now, it might be enough.
+                # For compatibility, let's still assign to the roles table.
+                for user in users:
                     try:
-                        await self.repository.assign_role(user, role_name)
+                        await self.repository.assign_role(user, user.role)
                     except ValueError:
-                        errors.append({
-                            "row": 0,
-                            "email": user.email,
-                            "error": f"Role '{role_name}' not found",
-                        })
+                        self.logger.warning("role_assignment_failed_in_bulk", user_id=user.id, role=user.role)
                 created_count = len(users)
             except Exception as exc:
                 failed_count = len(valid_rows)
@@ -443,3 +505,61 @@ class UserService(BaseService):
             org_id=org_id,
             available=available,
         )
+=======
+Orchestrates user CRUD, bulk imports, cohort assignments, and organization
+tree operations through the UserRepository.
+"""
+
+from src.shared.base_service import BaseService
+
+
+class UserService(BaseService):
+    """Service layer for user management operations.
+
+    TODO: Inject UserRepository, EventBus, and CacheService.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        # TODO: Accept repository and event bus dependencies
+
+    async def create_user(self, data: dict):
+        """Create a new user and emit UserCreated event.
+
+        TODO: Hash password, assign role, persist, publish event.
+        """
+        # TODO: Implement user creation
+        ...
+
+    async def update_user(self, user_id: str, data: dict):
+        """Update user profile and emit ProfileUpdated event.
+
+        TODO: Validate changes, persist, publish event.
+        """
+        # TODO: Implement user update
+        ...
+
+    async def bulk_import(self, file_data) -> dict:
+        """Process bulk user import from uploaded file.
+
+        TODO: Parse CSV/Excel, validate rows, batch insert, return summary.
+        """
+        # TODO: Implement bulk import
+        ...
+
+    async def get_organization_tree(self) -> list:
+        """Build hierarchical organization tree.
+
+        TODO: Recursive query, cache result.
+        """
+        # TODO: Implement org tree
+        ...
+
+    async def assign_to_cohort(self, user_id: str, cohort_id: str) -> None:
+        """Assign a user to a cohort.
+
+        TODO: Check capacity, validate dates, create UserCohort record.
+        """
+        # TODO: Implement cohort assignment
+        ...
+>>>>>>> 3c40219 (chore: initial commit)

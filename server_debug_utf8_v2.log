@@ -1,0 +1,2378 @@
+﻿python : INFO:     
+Started server process 
+[18728]
+At line:1 char:22
++ ... ONPATH="."; 
+python -m uvicorn 
+src.main:app --port 
+8001 --host 0.0.0.0 ...
++                 ~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (INFO:     Sta   
+ rted server proces    
+s [18728]:String)     
+[], RemoteExceptio    n
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+INFO:     Waiting for 
+application startup.
+2026-03-27 16:08:41 [info     ] event_handler_registered       event_type=<class 'src.modules.users.events.UserCreated'> handler=handle_user_created
+2026-03-27 16:08:41 [info     ] event_handler_registered       event_type=<class 'src.modules.users.events.ProfileUpdated'> handler=handle_profile_updated
+2026-03-27 16:08:41 [info     ] event_handler_registered       event_type=<class 'src.modules.users.events.UserDeactivated'> handler=handle_user_deactivated
+INFO:     Application 
+startup complete.
+INFO:     Uvicorn 
+running on 
+http://0.0.0.0:8001 
+(Press CTRL+C to quit)
+2026-03-27 16:08:53 [info     ] request_processed              duration=0.6677s method=POST path=/api/v1/auth/login status_code=200 trace_id=2caeda5d-73c0-45f6-9289-9ab47641db65
+INFO:     127.0.0.1:53843 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+2026-03-27 16:08:53 [info     ] create_user                    email=frontend_user@lms.com service=UserService trace_id=d33d4f33-56fa-41b8-a757-6aa78281e66c
+2026-03-27 16:08:53 [error    ] request_failed                 duration=0.4103s error='(sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class \'asyncpg.exceptions.ForeignKeyViolationError\'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"\nDETAIL:  Key (organization_id)=(d09e0d26-db31-44da-ae72-f05a96f5479e) is not present in table "organizations".\n[SQL: INSERT INTO users (email, hashed_password, first_name, last_name, is_active, is_verified, mfa_enabled, mfa_secret, organization_id, role, phone_number, batch, roll_number, id, is_deleted) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::BOOLEAN, $6::BOOLEAN, $7::BOOLEAN, $8::VARCHAR, $9::UUID, $10::user_role_enum, $11::VARCHAR, $12::VARCHAR, $13::VARCHAR, $14::UUID, $15::BOOLEAN) RETURNING users.created_at, users.updated_at]\n[parameters: (\'frontend_user@lms.com\', \'$2b$12$vT1rars2kWkcdiO8wFXiROl1CQ8Z9FaXC5Zr69U2IWY/e0bC9LJRW\', \'Frontend\', \'User\', True, False, False, None, UUID(\'d09e0d26-db31-44da-ae72-f05a96f5479e\'), \'learner\', None, \'Batch-2026\', \'ROLL001\', UUID(\'75fb07de-1c1a-4d15-8d60-e78f288e091e\'), False)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)' method=POST path=/api/v1/users trace_id=d33d4f33-56fa-41b8-a757-6aa78281e66c
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 550, in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 177, in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 268, in __bind_execute
+    data, status, _ = await self.__do_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda protocol: protocol.bind_execute(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            self._state, args, '', limit, True, timeout))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 257, in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(d09e0d26-db31-44da-ae72-f05a96f5479e) is not present in table "organizations".
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+    self._adapt_connection.await_(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._prepare_and_execute(operation, parameters)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+    raise translated_error from error
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.IntegrityError: <class 'asyncpg.exceptions.ForeignKeyViolationError'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(d09e0d26-db31-44da-ae72-f05a96f5479e) is not present in table "organizations".
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Student Lms Backend\src\shared\middlewares\logging.py", line 22, in dispatch
+    response: Response = await call_next(request)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms Backend\src\modules\users\api.py", line 89, in create_user
+    user = await service.create_user(data.model_dump(), organization_id=org_id, creator=current_user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms Backend\src\modules\users\service.py", line 116, in create_user
+    user = await self.repository.create_user_with_profile(user_data, profile_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms Backend\src\modules\users\repository.py", line 95, in create_user_with_profile
+    await self.session.flush()  # Get user.id
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\ext\asyncio\session.py", line 787, in flush
+    await greenlet_spawn(self.sync_session.flush, objects=objects)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 203, in greenlet_spawn
+    result = context.switch(value)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4331, in flush
+    self._flush(objects)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4466, in _flush
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4427, in _flush
+    flush_context.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\unitofwork.py", line 466, in execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\unitofwork.py", line 642, in execute
+    util.preloaded.orm_persistence.save_obj(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_mapper_hierarchy(self.mapper, False, False),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\persistence.py", line 93, in save_obj
+    _emit_insert_statements(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\persistence.py", line 1233, in _emit_insert_statements
+    result = connection.execute(
+        statement,
+        params,
+        execution_options=execution_options,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\sql\elements.py", line 527, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 2363, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+    self._adapt_connection.await_(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._prepare_and_execute(operation, parameters)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+    raise translated_error from error
+sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.ForeignKeyViolationError'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(d09e0d26-db31-44da-ae72-f05a96f5479e) is not present in table "organizations".
+[SQL: INSERT INTO users (email, hashed_password, first_name, last_name, is_active, is_verified, mfa_enabled, mfa_secret, organization_id, role, phone_number, batch, roll_number, id, is_deleted) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::BOOLEAN, $6::BOOLEAN, $7::BOOLEAN, $8::VARCHAR, $9::UUID, $10::user_role_enum, $11::VARCHAR, $12::VARCHAR, $13::VARCHAR, $14::UUID, $15::BOOLEAN) RETURNING users.created_at, users.updated_at]
+[parameters: ('frontend_user@lms.com', '$2b$12$vT1rars2kWkcdiO8wFXiROl1CQ8Z9FaXC5Zr69U2IWY/e0bC9LJRW', 'Frontend', 'User', True, False, False, None, UUID('d09e0d26-db31-44da-ae72-f05a96f5479e'), 'learner', None, 'Batch-2026', 'ROLL001', UUID('75fb07de-1c1a-4d15-8d60-e78f288e091e'), False)]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+INFO:     127.0.0.1:53843 - "POST /api/v1/users HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in 
+ASGI application
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 550, in 
+_prepare_and_execute
+    self._rows = 
+deque(await prepared_st
+mt.fetch(*parameters))
+                       
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 177, in fetch
+    data = await self._
+_bind_execute(args, 0, 
+timeout)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 268, in 
+__bind_execute
+    data, status, _ = 
+await 
+self.__do_execute(
+                      ^
+^^^^^^^^^^^^^^^^^^^^^^^
+        lambda 
+protocol: 
+protocol.bind_execute(
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+            
+self._state, args, '', 
+limit, True, timeout))
+            ^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 257, in 
+__do_execute
+    return await 
+executor(protocol)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^
+  File "asyncpg/protoco
+l/protocol.pyx", line 
+205, in bind_execute
+asyncpg.exceptions.Fore
+ignKeyViolationError: 
+insert or update on 
+table "users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(d09e0d26-db31-
+44da-ae72-f05a96f5479e)
+ is not present in 
+table "organizations".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1967, in 
+_exec_single_context
+    self.dialect.do_exe
+cute(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        cursor, 
+str_statement, 
+effective_parameters, 
+context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\defau
+lt.py", line 952, in 
+do_execute
+    cursor.execute(stat
+ement, parameters)
+    ~~~~~~~~~~~~~~^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 585, in execute
+    self._adapt_connect
+ion.await_(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~^
+        self._prepare_a
+nd_execute(operation, 
+parameters)
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+132, in await_only
+    return current.pare
+nt.switch(awaitable)  
+# type: ignore[no-any-r
+eturn,attr-defined] # 
+noqa: E501
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+196, in greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 563, in 
+_prepare_and_execute
+    self._handle_except
+ion(error)
+    ~~~~~~~~~~~~~~~~~~~
+~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 513, in 
+_handle_exception
+    self._adapt_connect
+ion._handle_exception(e
+rror)
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^^
+^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 797, in 
+_handle_exception
+    raise 
+translated_error from 
+error
+sqlalchemy.dialects.pos
+tgresql.asyncpg.AsyncAd
+apt_asyncpg_dbapi.Integ
+rityError: <class 'asyn
+cpg.exceptions.ForeignK
+eyViolationError'>: 
+insert or update on 
+table "users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(d09e0d26-db31-
+44da-ae72-f05a96f5479e)
+ is not present in 
+table "organizations".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+uvicorn\protocols\http\
+httptools_impl.py", 
+line 416, in run_asgi
+    result = await 
+app(  # type: ignore[fu
+nc-returns-value]
+             ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+        self.scope, 
+self.receive, self.send
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+uvicorn\middleware\prox
+y_headers.py", line 
+60, in __call__
+    return await 
+self.app(scope, 
+receive, send)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\applications.py
+", line 1138, in 
+__call__
+    await super().__cal
+l__(scope, receive, 
+send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\applications.
+py", line 107, in 
+__call__
+    await self.middlewa
+re_stack(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\er
+rors.py", line 186, in 
+__call__
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\er
+rors.py", line 164, in 
+__call__
+    await 
+self.app(scope, 
+receive, _send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 191, in 
+__call__
+    with recv_stream, 
+send_stream, 
+collapse_excgroups():
+                       
+            
+~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Li
+b\contextlib.py", line 
+162, in __exit__
+    
+self.gen.throw(value)
+    
+~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_utils.py", 
+line 85, in 
+collapse_excgroups
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 193, in 
+__call__
+    response = await se
+lf.dispatch_func(reques
+t, call_next)
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\shared\midd
+lewares\tenant.py", 
+line 24, in dispatch
+    return await 
+call_next(request)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 168, in 
+call_next
+    raise app_exc from 
+app_exc.__cause__ or 
+app_exc.__context__
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 144, in 
+coro
+    await 
+self.app(scope, 
+receive_or_disconnect, 
+send_no_error)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 191, in 
+__call__
+    with recv_stream, 
+send_stream, 
+collapse_excgroups():
+                       
+            
+~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Li
+b\contextlib.py", line 
+162, in __exit__
+    
+self.gen.throw(value)
+    
+~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_utils.py", 
+line 85, in 
+collapse_excgroups
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 193, in 
+__call__
+    response = await se
+lf.dispatch_func(reques
+t, call_next)
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\shared\midd
+lewares\logging.py", 
+line 22, in dispatch
+    response: Response 
+= await 
+call_next(request)
+                       
+  ^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 168, in 
+call_next
+    raise app_exc from 
+app_exc.__cause__ or 
+app_exc.__context__
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 144, in 
+coro
+    await 
+self.app(scope, 
+receive_or_disconnect, 
+send_no_error)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\co
+rs.py", line 85, in 
+__call__
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ex
+ceptions.py", line 63, 
+in __call__
+    await wrap_app_hand
+ling_exceptions(self.ap
+p, conn)(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 53, in 
+wrapped_app
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 42, in 
+wrapped_app
+    await app(scope, 
+receive, sender)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\middleware\asyn
+cexitstack.py", line 
+18, in __call__
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 716, in __call__
+    await self.middlewa
+re_stack(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 736, in app
+    await 
+route.handle(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 290, in handle
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 115, in app
+    await wrap_app_hand
+ling_exceptions(app, 
+request)(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 53, in 
+wrapped_app
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 42, in 
+wrapped_app
+    await app(scope, 
+receive, sender)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 101, in app
+    response = await 
+f(request)
+               
+^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 355, in app
+    raw_response = 
+await 
+run_endpoint_function(
+                   ^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 243, in 
+run_endpoint_function
+    return await depend
+ant.call(**values)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\api.py", line 89, 
+in create_user
+    user = await servic
+e.create_user(data.mode
+l_dump(), organization_
+id=org_id, 
+creator=current_user)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\service.py", line 
+116, in create_user
+    user = await self.r
+epository.create_user_w
+ith_profile(user_data, 
+profile_data)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\repository.py", 
+line 95, in create_user
+_with_profile
+    await 
+self.session.flush()  
+# Get user.id
+    ^^^^^^^^^^^^^^^^^^^
+^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\ext\asyncio\
+session.py", line 787, 
+in flush
+    await greenlet_spaw
+n(self.sync_session.flu
+sh, objects=objects)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+203, in greenlet_spawn
+    result = 
+context.switch(value)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4331, in 
+flush
+    
+self._flush(objects)
+    
+~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4466, in 
+_flush
+    with 
+util.safe_reraise():
+         
+~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\langhel
+pers.py", line 224, in 
+__exit__
+    raise exc_value.wit
+h_traceback(exc_tb)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4427, in 
+_flush
+    
+flush_context.execute()
+    
+~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\unitofwo
+rk.py", line 466, in 
+execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\unitofwo
+rk.py", line 642, in 
+execute
+    util.preloaded.orm_
+persistence.save_obj(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_
+mapper_hierarchy(self.m
+apper, False, False),
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\persiste
+nce.py", line 93, in 
+save_obj
+    _emit_insert_statem
+ents(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\persiste
+nce.py", line 1233, in 
+_emit_insert_statements
+    result = 
+connection.execute(
+        statement,
+        params,
+        execution_optio
+ns=execution_options,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1419, in 
+execute
+    return meth(
+        self,
+        
+distilled_parameters,
+        
+execution_options or 
+NO_OPTIONS,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\sql\elements
+.py", line 527, in 
+_execute_on_connection
+    return connection._
+execute_clauseelement(
+           ~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^
+        self, 
+distilled_params, 
+execution_options
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1641, in 
+_execute_clauseelement
+    ret = 
+self._execute_context(
+        dialect,
+    ...<8 lines>...
+        
+cache_hit=cache_hit,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1846, in 
+_execute_context
+    return self._exec_s
+ingle_context(
+           ~~~~~~~~~~~~
+~~~~~~~~~~~~~^
+        dialect, 
+context, statement, 
+parameters
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1986, in 
+_exec_single_context
+    self._handle_dbapi_
+exception(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~^
+        e, 
+str_statement, 
+effective_parameters, 
+cursor, context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 2363, in 
+_handle_dbapi_exception
+    raise sqlalchemy_ex
+ception.with_traceback(
+exc_info[2]) from e
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1967, in 
+_exec_single_context
+    self.dialect.do_exe
+cute(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        cursor, 
+str_statement, 
+effective_parameters, 
+context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\defau
+lt.py", line 952, in 
+do_execute
+    cursor.execute(stat
+ement, parameters)
+    ~~~~~~~~~~~~~~^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 585, in execute
+    self._adapt_connect
+ion.await_(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~^
+        self._prepare_a
+nd_execute(operation, 
+parameters)
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+132, in await_only
+    return current.pare
+nt.switch(awaitable)  
+# type: ignore[no-any-r
+eturn,attr-defined] # 
+noqa: E501
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+196, in greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 563, in 
+_prepare_and_execute
+    self._handle_except
+ion(error)
+    ~~~~~~~~~~~~~~~~~~~
+~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 513, in 
+_handle_exception
+    self._adapt_connect
+ion._handle_exception(e
+rror)
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^^
+^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 797, in 
+_handle_exception
+    raise 
+translated_error from 
+error
+sqlalchemy.exc.Integrit
+yError: (sqlalchemy.dia
+lects.postgresql.asyncp
+g.IntegrityError) 
+<class 'asyncpg.excepti
+ons.ForeignKeyViolation
+Error'>: insert or 
+update on table 
+"users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(d09e0d26-db31-
+44da-ae72-f05a96f5479e)
+ is not present in 
+table "organizations".
+[SQL: INSERT INTO 
+users (email, 
+hashed_password, 
+first_name, last_name, 
+is_active, 
+is_verified, 
+mfa_enabled, 
+mfa_secret, 
+organization_id, role, 
+phone_number, batch, 
+roll_number, id, 
+is_deleted) VALUES 
+($1::VARCHAR, 
+$2::VARCHAR, 
+$3::VARCHAR, 
+$4::VARCHAR, 
+$5::BOOLEAN, 
+$6::BOOLEAN, 
+$7::BOOLEAN, 
+$8::VARCHAR, $9::UUID, 
+$10::user_role_enum, 
+$11::VARCHAR, 
+$12::VARCHAR, 
+$13::VARCHAR, 
+$14::UUID, 
+$15::BOOLEAN) 
+RETURNING 
+users.created_at, 
+users.updated_at]
+[parameters: ('frontend
+_user@lms.com', '$2b$12
+$vT1rars2kWkcdiO8wFXiRO
+l1CQ8Z9FaXC5Zr69U2IWY/e
+0bC9LJRW', 'Frontend', 
+'User', True, False, 
+False, None, UUID('d09e
+0d26-db31-44da-ae72-f05
+a96f5479e'), 
+'learner', None, 
+'Batch-2026', 
+'ROLL001', UUID('75fb07
+de-1c1a-4d15-8d60-e78f2
+88e091e'), False)]
+(Background on this 
+error at: https://sqlal
+che.me/e/20/gkpj)
+2026-03-27 16:11:42 [info     ] request_processed              duration=0.2543s method=POST path=/api/v1/auth/login status_code=200 trace_id=5afb363a-d879-40c5-90a8-669e6103a120
+INFO:     127.0.0.1:54845 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+2026-03-27 16:11:42 [info     ] create_user                    email=frontend_user_final@lms.com service=UserService trace_id=e7c5ea97-c11e-4ad5-b0e8-4b7f61f64551
+2026-03-27 16:11:42 [info     ] user_created                   service=UserService trace_id=e7c5ea97-c11e-4ad5-b0e8-4b7f61f64551 user_id=UUID('4b0e5239-dd04-4222-bf1e-ae561fb387a2')
+2026-03-27 16:11:42 [info     ] event_published                event_id=7926488b-517f-4a9c-9698-ae54aa3aaa31 event_type=user.created trace_id=e7c5ea97-c11e-4ad5-b0e8-4b7f61f64551
+2026-03-27 16:11:42 [info     ] request_processed              duration=0.2321s method=POST path=/api/v1/users status_code=201 trace_id=e7c5ea97-c11e-4ad5-b0e8-4b7f61f64551
+INFO:     127.0.0.1:54845 - "POST /api/v1/users HTTP/1.1" 201 Created
+2026-03-27 16:47:00 [info     ] request_processed              duration=0.2495s method=POST path=/api/v1/auth/login status_code=200 trace_id=36e8940a-fc30-4d50-af95-dc5684e0a5b4
+INFO:     127.0.0.1:61406 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+2026-03-27 16:47:00 [info     ] create_user                    email=dummy_org_test@lms.com service=UserService trace_id=3fbf9e6d-5ebf-4bae-8ac9-f3c921052be3
+2026-03-27 16:47:00 [error    ] request_failed                 duration=0.2145s error='(sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class \'asyncpg.exceptions.ForeignKeyViolationError\'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"\nDETAIL:  Key (organization_id)=(3fa85f64-5717-4562-b3fc-2c963f66afa6) is not present in table "organizations".\n[SQL: INSERT INTO users (email, hashed_password, first_name, last_name, is_active, is_verified, mfa_enabled, mfa_secret, organization_id, role, phone_number, batch, roll_number, id, is_deleted) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::BOOLEAN, $6::BOOLEAN, $7::BOOLEAN, $8::VARCHAR, $9::UUID, $10::user_role_enum, $11::VARCHAR, $12::VARCHAR, $13::VARCHAR, $14::UUID, $15::BOOLEAN) RETURNING users.created_at, users.updated_at]\n[parameters: (\'dummy_org_test@lms.com\', \'$2b$12$Q99JFhrCc6bJOf5WBX5mA.VONhZM4huawKJhxFsbca1bgDI6frcRy\', \'Dummy\', \'OrgTest\', True, False, False, None, UUID(\'3fa85f64-5717-4562-b3fc-2c963f66afa6\'), \'learner\', None, \'Batch-2026\', \'DUMMY001\', UUID(\'6d9afd99-69dd-4890-b7e6-5d9f30590619\'), False)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)' method=POST path=/api/v1/users trace_id=3fbf9e6d-5ebf-4bae-8ac9-f3c921052be3
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 550, in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 177, in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 268, in __bind_execute
+    data, status, _ = await self.__do_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda protocol: protocol.bind_execute(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            self._state, args, '', limit, True, timeout))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\asyncpg\prepared_stmt.py", line 257, in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(3fa85f64-5717-4562-b3fc-2c963f66afa6) is not present in table "organizations".
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+    self._adapt_connection.await_(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._prepare_and_execute(operation, parameters)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+    raise translated_error from error
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.IntegrityError: <class 'asyncpg.exceptions.ForeignKeyViolationError'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(3fa85f64-5717-4562-b3fc-2c963f66afa6) is not present in table "organizations".
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Student Lms Backend\src\shared\middlewares\logging.py", line 22, in dispatch
+    response: Response = await call_next(request)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\fastapi\routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms Backend\src\modules\users\api.py", line 89, in create_user
+    # Filter out dummy Swagger/OpenAPI UUID if present.
+  File "D:\Student Lms Backend\src\modules\users\service.py", line 116, in create_user
+    user = await self.repository.create_user_with_profile(user_data, profile_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms Backend\src\modules\users\repository.py", line 95, in create_user_with_profile
+    await self.session.flush()  # Get user.id
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\ext\asyncio\session.py", line 787, in flush
+    await greenlet_spawn(self.sync_session.flush, objects=objects)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 203, in greenlet_spawn
+    result = context.switch(value)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4331, in flush
+    self._flush(objects)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4466, in _flush
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\session.py", line 4427, in _flush
+    flush_context.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\unitofwork.py", line 466, in execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\unitofwork.py", line 642, in execute
+    util.preloaded.orm_persistence.save_obj(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_mapper_hierarchy(self.mapper, False, False),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\persistence.py", line 93, in save_obj
+    _emit_insert_statements(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\orm\persistence.py", line 1233, in _emit_insert_statements
+    result = connection.execute(
+        statement,
+        params,
+        execution_options=execution_options,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\sql\elements.py", line 527, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 2363, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+    self._adapt_connection.await_(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._prepare_and_execute(operation, parameters)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+    raise translated_error from error
+sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.ForeignKeyViolationError'>: insert or update on table "users" violates foreign key constraint "users_organization_id_fkey"
+DETAIL:  Key (organization_id)=(3fa85f64-5717-4562-b3fc-2c963f66afa6) is not present in table "organizations".
+[SQL: INSERT INTO users (email, hashed_password, first_name, last_name, is_active, is_verified, mfa_enabled, mfa_secret, organization_id, role, phone_number, batch, roll_number, id, is_deleted) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::BOOLEAN, $6::BOOLEAN, $7::BOOLEAN, $8::VARCHAR, $9::UUID, $10::user_role_enum, $11::VARCHAR, $12::VARCHAR, $13::VARCHAR, $14::UUID, $15::BOOLEAN) RETURNING users.created_at, users.updated_at]
+[parameters: ('dummy_org_test@lms.com', '$2b$12$Q99JFhrCc6bJOf5WBX5mA.VONhZM4huawKJhxFsbca1bgDI6frcRy', 'Dummy', 'OrgTest', True, False, False, None, UUID('3fa85f64-5717-4562-b3fc-2c963f66afa6'), 'learner', None, 'Batch-2026', 'DUMMY001', UUID('6d9afd99-69dd-4890-b7e6-5d9f30590619'), False)]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+INFO:     127.0.0.1:61406 - "POST /api/v1/users HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in 
+ASGI application
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 550, in 
+_prepare_and_execute
+    self._rows = 
+deque(await prepared_st
+mt.fetch(*parameters))
+                       
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 177, in fetch
+    data = await self._
+_bind_execute(args, 0, 
+timeout)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 268, in 
+__bind_execute
+    data, status, _ = 
+await 
+self.__do_execute(
+                      ^
+^^^^^^^^^^^^^^^^^^^^^^^
+        lambda 
+protocol: 
+protocol.bind_execute(
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+            
+self._state, args, '', 
+limit, True, timeout))
+            ^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+asyncpg\prepared_stmt.p
+y", line 257, in 
+__do_execute
+    return await 
+executor(protocol)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^
+  File "asyncpg/protoco
+l/protocol.pyx", line 
+205, in bind_execute
+asyncpg.exceptions.Fore
+ignKeyViolationError: 
+insert or update on 
+table "users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(3fa85f64-5717-
+4562-b3fc-2c963f66afa6)
+ is not present in 
+table "organizations".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1967, in 
+_exec_single_context
+    self.dialect.do_exe
+cute(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        cursor, 
+str_statement, 
+effective_parameters, 
+context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\defau
+lt.py", line 952, in 
+do_execute
+    cursor.execute(stat
+ement, parameters)
+    ~~~~~~~~~~~~~~^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 585, in execute
+    self._adapt_connect
+ion.await_(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~^
+        self._prepare_a
+nd_execute(operation, 
+parameters)
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+132, in await_only
+    return current.pare
+nt.switch(awaitable)  
+# type: ignore[no-any-r
+eturn,attr-defined] # 
+noqa: E501
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+196, in greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 563, in 
+_prepare_and_execute
+    self._handle_except
+ion(error)
+    ~~~~~~~~~~~~~~~~~~~
+~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 513, in 
+_handle_exception
+    self._adapt_connect
+ion._handle_exception(e
+rror)
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^^
+^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 797, in 
+_handle_exception
+    raise 
+translated_error from 
+error
+sqlalchemy.dialects.pos
+tgresql.asyncpg.AsyncAd
+apt_asyncpg_dbapi.Integ
+rityError: <class 'asyn
+cpg.exceptions.ForeignK
+eyViolationError'>: 
+insert or update on 
+table "users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(3fa85f64-5717-
+4562-b3fc-2c963f66afa6)
+ is not present in 
+table "organizations".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+uvicorn\protocols\http\
+httptools_impl.py", 
+line 416, in run_asgi
+    result = await 
+app(  # type: ignore[fu
+nc-returns-value]
+             ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+        self.scope, 
+self.receive, self.send
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+uvicorn\middleware\prox
+y_headers.py", line 
+60, in __call__
+    return await 
+self.app(scope, 
+receive, send)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\applications.py
+", line 1138, in 
+__call__
+    await super().__cal
+l__(scope, receive, 
+send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\applications.
+py", line 107, in 
+__call__
+    await self.middlewa
+re_stack(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\er
+rors.py", line 186, in 
+__call__
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\er
+rors.py", line 164, in 
+__call__
+    await 
+self.app(scope, 
+receive, _send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 191, in 
+__call__
+    with recv_stream, 
+send_stream, 
+collapse_excgroups():
+                       
+            
+~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Li
+b\contextlib.py", line 
+162, in __exit__
+    
+self.gen.throw(value)
+    
+~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_utils.py", 
+line 85, in 
+collapse_excgroups
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 193, in 
+__call__
+    response = await se
+lf.dispatch_func(reques
+t, call_next)
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\shared\midd
+lewares\tenant.py", 
+line 24, in dispatch
+    return await 
+call_next(request)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 168, in 
+call_next
+    raise app_exc from 
+app_exc.__cause__ or 
+app_exc.__context__
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 144, in 
+coro
+    await 
+self.app(scope, 
+receive_or_disconnect, 
+send_no_error)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 191, in 
+__call__
+    with recv_stream, 
+send_stream, 
+collapse_excgroups():
+                       
+            
+~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Li
+b\contextlib.py", line 
+162, in __exit__
+    
+self.gen.throw(value)
+    
+~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_utils.py", 
+line 85, in 
+collapse_excgroups
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 193, in 
+__call__
+    response = await se
+lf.dispatch_func(reques
+t, call_next)
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\shared\midd
+lewares\logging.py", 
+line 22, in dispatch
+    response: Response 
+= await 
+call_next(request)
+                       
+  ^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 168, in 
+call_next
+    raise app_exc from 
+app_exc.__cause__ or 
+app_exc.__context__
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ba
+se.py", line 144, in 
+coro
+    await 
+self.app(scope, 
+receive_or_disconnect, 
+send_no_error)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\co
+rs.py", line 85, in 
+__call__
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\middleware\ex
+ceptions.py", line 63, 
+in __call__
+    await wrap_app_hand
+ling_exceptions(self.ap
+p, conn)(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 53, in 
+wrapped_app
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 42, in 
+wrapped_app
+    await app(scope, 
+receive, sender)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\middleware\asyn
+cexitstack.py", line 
+18, in __call__
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 716, in __call__
+    await self.middlewa
+re_stack(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 736, in app
+    await 
+route.handle(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\routing.py", 
+line 290, in handle
+    await 
+self.app(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 115, in app
+    await wrap_app_hand
+ling_exceptions(app, 
+request)(scope, 
+receive, send)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 53, in 
+wrapped_app
+    raise exc
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+starlette\_exception_ha
+ndler.py", line 42, in 
+wrapped_app
+    await app(scope, 
+receive, sender)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 101, in app
+    response = await 
+f(request)
+               
+^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 355, in app
+    raw_response = 
+await 
+run_endpoint_function(
+                   ^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+fastapi\routing.py", 
+line 243, in 
+run_endpoint_function
+    return await depend
+ant.call(**values)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\api.py", line 89, 
+in create_user
+    # Filter out dummy 
+Swagger/OpenAPI UUID 
+if present.
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\service.py", line 
+116, in create_user
+    user = await self.r
+epository.create_user_w
+ith_profile(user_data, 
+profile_data)
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "D:\Student Lms 
+Backend\src\modules\use
+rs\repository.py", 
+line 95, in create_user
+_with_profile
+    await 
+self.session.flush()  
+# Get user.id
+    ^^^^^^^^^^^^^^^^^^^
+^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\ext\asyncio\
+session.py", line 787, 
+in flush
+    await greenlet_spaw
+n(self.sync_session.flu
+sh, objects=objects)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+203, in greenlet_spawn
+    result = 
+context.switch(value)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4331, in 
+flush
+    
+self._flush(objects)
+    
+~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4466, in 
+_flush
+    with 
+util.safe_reraise():
+         
+~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\langhel
+pers.py", line 224, in 
+__exit__
+    raise exc_value.wit
+h_traceback(exc_tb)
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\session.
+py", line 4427, in 
+_flush
+    
+flush_context.execute()
+    
+~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\unitofwo
+rk.py", line 466, in 
+execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\unitofwo
+rk.py", line 642, in 
+execute
+    util.preloaded.orm_
+persistence.save_obj(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_
+mapper_hierarchy(self.m
+apper, False, False),
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\persiste
+nce.py", line 93, in 
+save_obj
+    _emit_insert_statem
+ents(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\orm\persiste
+nce.py", line 1233, in 
+_emit_insert_statements
+    result = 
+connection.execute(
+        statement,
+        params,
+        execution_optio
+ns=execution_options,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1419, in 
+execute
+    return meth(
+        self,
+        
+distilled_parameters,
+        
+execution_options or 
+NO_OPTIONS,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\sql\elements
+.py", line 527, in 
+_execute_on_connection
+    return connection._
+execute_clauseelement(
+           ~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^
+        self, 
+distilled_params, 
+execution_options
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1641, in 
+_execute_clauseelement
+    ret = 
+self._execute_context(
+        dialect,
+    ...<8 lines>...
+        
+cache_hit=cache_hit,
+    )
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1846, in 
+_execute_context
+    return self._exec_s
+ingle_context(
+           ~~~~~~~~~~~~
+~~~~~~~~~~~~~^
+        dialect, 
+context, statement, 
+parameters
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1986, in 
+_exec_single_context
+    self._handle_dbapi_
+exception(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~^
+        e, 
+str_statement, 
+effective_parameters, 
+cursor, context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 2363, in 
+_handle_dbapi_exception
+    raise sqlalchemy_ex
+ception.with_traceback(
+exc_info[2]) from e
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\base.
+py", line 1967, in 
+_exec_single_context
+    self.dialect.do_exe
+cute(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~^
+        cursor, 
+str_statement, 
+effective_parameters, 
+context
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\engine\defau
+lt.py", line 952, in 
+do_execute
+    cursor.execute(stat
+ement, parameters)
+    ~~~~~~~~~~~~~~^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 585, in execute
+    self._adapt_connect
+ion.await_(
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~^
+        self._prepare_a
+nd_execute(operation, 
+parameters)
+        ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+132, in await_only
+    return current.pare
+nt.switch(awaitable)  
+# type: ignore[no-any-r
+eturn,attr-defined] # 
+noqa: E501
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\util\_concur
+rency_py3k.py", line 
+196, in greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 563, in 
+_prepare_and_execute
+    self._handle_except
+ion(error)
+    ~~~~~~~~~~~~~~~~~~~
+~~~^^^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 513, in 
+_handle_exception
+    self._adapt_connect
+ion._handle_exception(e
+rror)
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~^^
+^^^^^
+  File "C:\Users\user\A
+ppData\Roaming\Python\P
+ython314\site-packages\
+sqlalchemy\dialects\pos
+tgresql\asyncpg.py", 
+line 797, in 
+_handle_exception
+    raise 
+translated_error from 
+error
+sqlalchemy.exc.Integrit
+yError: (sqlalchemy.dia
+lects.postgresql.asyncp
+g.IntegrityError) 
+<class 'asyncpg.excepti
+ons.ForeignKeyViolation
+Error'>: insert or 
+update on table 
+"users" violates 
+foreign key constraint 
+"users_organization_id_
+fkey"
+DETAIL:  Key (organizat
+ion_id)=(3fa85f64-5717-
+4562-b3fc-2c963f66afa6)
+ is not present in 
+table "organizations".
+[SQL: INSERT INTO 
+users (email, 
+hashed_password, 
+first_name, last_name, 
+is_active, 
+is_verified, 
+mfa_enabled, 
+mfa_secret, 
+organization_id, role, 
+phone_number, batch, 
+roll_number, id, 
+is_deleted) VALUES 
+($1::VARCHAR, 
+$2::VARCHAR, 
+$3::VARCHAR, 
+$4::VARCHAR, 
+$5::BOOLEAN, 
+$6::BOOLEAN, 
+$7::BOOLEAN, 
+$8::VARCHAR, $9::UUID, 
+$10::user_role_enum, 
+$11::VARCHAR, 
+$12::VARCHAR, 
+$13::VARCHAR, 
+$14::UUID, 
+$15::BOOLEAN) 
+RETURNING 
+users.created_at, 
+users.updated_at]
+[parameters: ('dummy_or
+g_test@lms.com', '$2b$1
+2$Q99JFhrCc6bJOf5WBX5mA
+.VONhZM4huawKJhxFsbca1b
+gDI6frcRy', 'Dummy', 
+'OrgTest', True, 
+False, False, None, UUI
+D('3fa85f64-5717-4562-b
+3fc-2c963f66afa6'), 
+'learner', None, 
+'Batch-2026', 
+'DUMMY001', UUID('6d9af
+d99-69dd-4890-b7e6-5d9f
+30590619'), False)]
+(Background on this 
+error at: https://sqlal
+che.me/e/20/gkpj)

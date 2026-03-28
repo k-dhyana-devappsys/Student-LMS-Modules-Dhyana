@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """Base service with logging and audit trail hooks."""
 
 import structlog

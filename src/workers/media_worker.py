@@ -10,7 +10,10 @@ The media queue is configured with lower concurrency due to the CPU-intensive
 and memory-heavy nature of media processing tasks (FFmpeg, image rendering).
 """
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 # Import celery app to register this worker
 from src.infra.queue.celery_app import celery_app
 

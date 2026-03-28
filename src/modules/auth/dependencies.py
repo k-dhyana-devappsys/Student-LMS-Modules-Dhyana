@@ -1,11 +1,15 @@
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """Auth dependencies — FastAPI dependency injection for authentication and authorization.
 
 Provides reusable dependencies for extracting the current user from JWT tokens
 and enforcing role-based access on protected endpoints.
 """
 
+<<<<<<< HEAD
 import uuid
 
 from fastapi import Depends, HTTPException, status
@@ -30,12 +34,17 @@ from src.shared.utils.security import (
     TokenExpiredError as JWTExpiredError,
     TokenInvalidError as JWTInvalidError,
 )
+=======
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+>>>>>>> 3c40219 (chore: initial commit)
 
 security = HTTPBearer()
 
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
+<<<<<<< HEAD
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """Extract and validate the current user from the Authorization header."""
@@ -79,10 +88,38 @@ def require_role(*roles: str):
                 detail=f"User lacks one of the required roles: {', '.join(roles)}",
             )
         return current_user
+=======
+):
+    """Extract and validate the current user from the Authorization header.
+
+    TODO: Decode JWT, verify signature and expiry, load user from DB or cache.
+
+    Raises:
+        HTTPException: 401 if token is missing, invalid, or expired.
+    """
+    # TODO: Implement JWT decoding and user retrieval
+    ...
+
+
+def require_role(*roles: str):
+    """Factory that returns a dependency requiring the user to have one of the given roles.
+
+    Usage:
+        @router.get("/admin", dependencies=[Depends(require_role("admin", "org_admin"))])
+
+    TODO: Implement role check against current user's roles.
+    """
+
+    async def role_checker(current_user=Depends(get_current_user)):
+        # TODO: Check current_user.roles against required roles
+        # raise HTTPException(status_code=403, detail="Insufficient permissions")
+        ...
+>>>>>>> 3c40219 (chore: initial commit)
 
     return role_checker
 
 
+<<<<<<< HEAD
 def require_permission(permission_name: str):
     """Factory that returns a dependency requiring a specific permission."""
 
@@ -100,5 +137,19 @@ def require_permission(permission_name: str):
                 detail=f"User lacks required permission: {permission_name}",
             )
         return current_user
+=======
+def require_permission(permission_codename: str):
+    """Factory that returns a dependency requiring a specific permission.
+
+    Usage:
+        @router.delete("/course/{id}", dependencies=[Depends(require_permission("course:delete"))])
+
+    TODO: Implement permission check against current user's aggregated permissions.
+    """
+
+    async def permission_checker(current_user=Depends(get_current_user)):
+        # TODO: Check permission_codename in user's permission set
+        ...
+>>>>>>> 3c40219 (chore: initial commit)
 
     return permission_checker

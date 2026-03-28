@@ -56,6 +56,7 @@ class Question(BaseModel):
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
     extended_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
+
     # TODO: Add relationships
     # options = relationship("Option", back_populates="question")
 

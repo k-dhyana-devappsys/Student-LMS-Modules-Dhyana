@@ -1,5 +1,8 @@
 """Caching decorators backed by Redis."""
+<<<<<<< HEAD
 import logging
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 
 import functools
 import hashlib
@@ -7,6 +10,7 @@ import json
 from collections.abc import Callable
 from typing import Any
 
+<<<<<<< HEAD
 from src.shared.cache.redis_client import get_redis_client
 
 logger = logging.getLogger(__name__)
@@ -60,10 +64,18 @@ def cached(ttl: int = 300, key_prefix: str = "") -> Callable[..., Any]:
         async def get_user(user_id: int) -> dict:
             return await db.fetch_user(user_id)
     """
+=======
+from src.shared.cache.redis_client import get_redis
+
+
+def cached(ttl_seconds: int = 300, prefix: str = "") -> Callable[..., Any]:
+    """Cache function result in Redis with TTL."""
+>>>>>>> 3c40219 (chore: initial commit)
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
+<<<<<<< HEAD
             cache_key = _build_cache_key(key_prefix, func.__name__, args, kwargs)
             redis = await get_redis_client()
 
@@ -146,6 +158,18 @@ def cache_invalidate(prefix: str) -> Callable[..., Any]:
             finally:
                 await redis.aclose()
 
+=======
+            key_data = json.dumps({"args": str(args), "kwargs": str(kwargs)}, sort_keys=True)
+            cache_key = f"{prefix or func.__name__}:{hashlib.sha256(key_data.encode()).hexdigest()[:16]}"
+
+            redis = await get_redis()
+            cached_value = await redis.get(cache_key)
+            if cached_value:
+                return json.loads(cached_value)
+
+            result = await func(*args, **kwargs)
+            await redis.setex(cache_key, ttl_seconds, json.dumps(result, default=str))
+>>>>>>> 3c40219 (chore: initial commit)
             return result
 
         return wrapper

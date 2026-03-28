@@ -1,114 +1,96 @@
-"""Database migration runner — wrapper around Alembic for LMS migrations.
+"""Production-ready migration runner for LMS project."""
 
-Provides a convenient CLI for running database migrations with proper
-configuration and environment handling.
-
-Usage:
-    python -m scripts.migrate upgrade head       # Apply all pending migrations
-    python -m scripts.migrate downgrade -1       # Revert last migration
-    python -m scripts.migrate revision "message" # Create new migration
-    python -m scripts.migrate current            # Show current revision
-    python -m scripts.migrate history            # Show migration history
-
-TODO: Integrate with Alembic programmatic API.
-TODO: Add pre-migration backup support for production.
-TODO: Add migration validation (check for destructive operations).
-"""
-
+import argparse
 import sys
+from pathlib import Path
+from alembic import command
+from alembic.config import Config
+
+
+def get_alembic_config() -> Config:
+    """Read and return Alembic configuration."""
+    # Ensure current directory is in PYTHONPATH
+    sys.path.append(str(Path.cwd()))
+    return Config("alembic.ini")
 
 
 def run_upgrade(revision: str = "head") -> None:
-    """Apply pending migrations up to the specified revision.
-
-    TODO: Use Alembic programmatic API to run upgrade.
-
-    Args:
-        revision: Target revision ('head' for latest, or specific revision ID).
-    """
-    print(f"Upgrading database to revision: {revision}")
-    # TODO: Implement using alembic.command.upgrade()
-    # from alembic.config import Config
-    # from alembic import command
-    # alembic_cfg = Config("alembic.ini")
-    # command.upgrade(alembic_cfg, revision)
-    ...
+    """Apply pending migrations."""
+    print(f"🚀 Running migration upgrade to {revision}...")
+    alembic_cfg = get_alembic_config()
+    command.upgrade(alembic_cfg, revision)
+    print("✅ Migration upgrade successful!")
 
 
 def run_downgrade(revision: str = "-1") -> None:
-    """Revert migrations to the specified revision.
-
-    TODO: Use Alembic programmatic API to run downgrade.
-
-    Args:
-        revision: Target revision ('-1' for one step back, or specific revision ID).
-    """
-    print(f"Downgrading database to revision: {revision}")
-    # TODO: Implement using alembic.command.downgrade()
-    ...
+    """Revert migrations."""
+    print(f"⏪ Reverting migration to {revision}...")
+    alembic_cfg = get_alembic_config()
+    command.downgrade(alembic_cfg, revision)
+    print("✅ Migration downgrade successful!")
 
 
-def create_revision(message: str) -> None:
-    """Create a new migration revision with auto-detection.
-
-    TODO: Use Alembic autogenerate to detect model changes.
-
-    Args:
-        message: Description of the migration.
-    """
-    print(f"Creating migration: {message}")
-    # TODO: Implement using alembic.command.revision()
-    ...
-
-
-def show_current() -> None:
-    """Show the current migration revision.
-
-    TODO: Use Alembic to display current head.
-    """
-    print("Current migration revision:")
-    # TODO: Implement using alembic.command.current()
-    ...
+def create_revision(message: str, autogenerate: bool = True, version_path: str = "alembic/versions") -> None:
+    """Create a new migration revision."""
+    print(f"📝 Creating new migration: {message} in {version_path}...")
+    alembic_cfg = get_alembic_config()
+    command.revision(
+        alembic_cfg, 
+        message=message, 
+        autogenerate=autogenerate, 
+        version_path=version_path
+    )
 
 
-def show_history() -> None:
-    """Show the migration history.
+    print("✅ Migration revision created!")
 
-    TODO: Use Alembic to display migration history.
-    """
-    print("Migration history:")
-    # TODO: Implement using alembic.command.history()
-    ...
 
 
 def main() -> None:
-    """Parse CLI arguments and run the appropriate migration command.
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description="LMS Database Migration Runner")
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
-    TODO: Use argparse for proper CLI argument handling.
-    """
-    if len(sys.argv) < 2:
-        print("Usage: python -m scripts.migrate <command> [args]")
-        print("Commands: upgrade, downgrade, revision, current, history")
-        sys.exit(1)
+    # Upgrade
+    up_parser = subparsers.add_parser("upgrade", help="Run migrations")
+    up_parser.add_argument("revision", nargs="?", default="head", help="Target revision")
 
-    command = sys.argv[1]
-    args = sys.argv[2:] if len(sys.argv) > 2 else []
+    # Downgrade
+    down_parser = subparsers.add_parser("downgrade", help="Revert migrations")
+    down_parser.add_argument("revision", nargs="?", default="-1", help="Target revision")
 
-    if command == "upgrade":
-        run_upgrade(args[0] if args else "head")
-    elif command == "downgrade":
-        run_downgrade(args[0] if args else "-1")
-    elif command == "revision":
-        if not args:
-            print("Error: revision command requires a message")
-            sys.exit(1)
-        create_revision(" ".join(args))
-    elif command == "current":
-        show_current()
-    elif command == "history":
-        show_history()
-    else:
-        print(f"Unknown command: {command}")
+    # Revision
+    rev_parser = subparsers.add_parser("revision", help="Create new migration")
+    rev_parser.add_argument("message", help="Migration message")
+    rev_parser.add_argument("--manual", action="store_true", help="Manual revision (no autogenerate)")
+    rev_parser.add_argument("--path", default="alembic/versions", help="Target migration directory")
+
+    # Current
+
+    subparsers.add_parser("current", help="Show current revision")
+
+    # History
+    subparsers.add_parser("history", help="Show migration history")
+
+    args = parser.parse_args()
+
+    try:
+        if args.command == "upgrade":
+            run_upgrade(args.revision)
+        elif args.command == "downgrade":
+            run_downgrade(args.revision)
+        elif args.command == "revision":
+            create_revision(args.message, autogenerate=not args.manual, version_path=args.path)
+        elif args.command == "current":
+            alembic_cfg = get_alembic_config()
+            command.current(alembic_cfg)
+        elif args.command == "history":
+            alembic_cfg = get_alembic_config()
+            command.history(alembic_cfg)
+
+
+    except Exception as e:
+        print(f"❌ Error during migration: {e}")
         sys.exit(1)
 
 

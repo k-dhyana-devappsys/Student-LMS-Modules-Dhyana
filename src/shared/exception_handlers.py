@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """FastAPI exception handlers — convert AppException to JSON responses."""
 
 from fastapi import FastAPI, Request

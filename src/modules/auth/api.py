@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.users.models import User
@@ -13,10 +14,20 @@ from src.modules.auth.schemas import (
     ResetPasswordRequest,
 )
 
+=======
+"""Auth API endpoints — login, token refresh, logout, OAuth callbacks, and MFA verification.
+
+Handles all authentication flows including credential-based login, OAuth2 social
+login callbacks, JWT token lifecycle, and multi-factor authentication.
+"""
+
+from fastapi import APIRouter, Depends
+>>>>>>> 3c40219 (chore: initial commit)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+<<<<<<< HEAD
 def get_auth_service(db: AsyncSession = Depends(get_db)) -> AuthService:
     repository = AuthRepository(db)
     return AuthService(repository)
@@ -28,10 +39,10 @@ async def login(
     auth_service: AuthService = Depends(get_auth_service)
 ):
     """Authenticate user with email/password and return JWT tokens.
-    tokens = await auth_service.authenticate(data.email, data.password)
+    tokens = await auth_service.authenticate(data.email, data.password, "admin")
     return success_response(tokens, "Login successful")
     """
-    return await auth_service.authenticate(data.email, data.password)
+    return await auth_service.authenticate(data.email, data.password, "admin")
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -81,3 +92,53 @@ async def reset_password(
 ):
     """Reset password using a token."""
     await auth_service.reset_password(data.token, data.new_password)
+=======
+@router.post("/login")
+async def login():
+    """Authenticate user with email/password and return JWT tokens.
+
+    TODO: Validate credentials, check account status, issue access + refresh tokens.
+    """
+    # TODO: Implement login logic
+    ...
+
+
+@router.post("/refresh")
+async def refresh_token():
+    """Exchange a valid refresh token for new access + refresh token pair.
+
+    TODO: Validate refresh token, rotate token, blacklist old refresh token.
+    """
+    # TODO: Implement token refresh
+    ...
+
+
+@router.post("/logout")
+async def logout():
+    """Invalidate the current session and blacklist the refresh token.
+
+    TODO: Blacklist refresh token, clear server-side session if applicable.
+    """
+    # TODO: Implement logout
+    ...
+
+
+@router.get("/oauth/callback")
+async def oauth_callback():
+    """Handle OAuth2 provider callback after social login redirect.
+
+    TODO: Exchange auth code for provider token, upsert user, issue JWT.
+    """
+    # TODO: Implement OAuth callback handling
+    ...
+
+
+@router.post("/mfa/verify")
+async def mfa_verify():
+    """Verify a TOTP or SMS code for multi-factor authentication.
+
+    TODO: Validate MFA code against user secret, issue full-access token on success.
+    """
+    # TODO: Implement MFA verification
+    ...
+>>>>>>> 3c40219 (chore: initial commit)

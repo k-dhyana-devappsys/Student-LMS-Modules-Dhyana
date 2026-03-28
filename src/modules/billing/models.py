@@ -113,4 +113,8 @@ class License(BaseModel):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     max_seats: Mapped[int | None] = mapped_column(Integer, nullable=True)
+<<<<<<< HEAD
     extended_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+=======
+    metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+>>>>>>> 3c40219 (chore: initial commit)

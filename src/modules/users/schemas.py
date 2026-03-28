@@ -1,34 +1,59 @@
+<<<<<<< HEAD
 """Users schemas — Pydantic models for user profiles, orgs, cohorts, and skill search.
 
 Defines request/response shapes for all user-management endpoints.
+=======
+"""Users schemas — Pydantic models for user profiles, learner preferences, and cohorts.
+
+Defines request/response shapes for user management endpoints.
+>>>>>>> 3c40219 (chore: initial commit)
 """
 
 import uuid
 from datetime import datetime
+<<<<<<< HEAD
 from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field
+
+from src.modules.users.models import UserRole
 
 
 # ---------------------------------------------------------------------------
 # User schemas
 # ---------------------------------------------------------------------------
+=======
+from typing import Optional
+
+from pydantic import BaseModel, EmailStr
+>>>>>>> 3c40219 (chore: initial commit)
 
 
 class UserProfile(BaseModel):
     """Schema for user profile data in API responses.
 
+<<<<<<< HEAD
     Maps User ORM fields to the API surface.
     Note: org_id on the User model is exposed as organization_id here.
     """
 
+    id: str | uuid.UUID
+=======
+    TODO: Add computed fields for full_name, avatar_url.
+    """
+
     id: uuid.UUID
+>>>>>>> 3c40219 (chore: initial commit)
     email: EmailStr
     first_name: str
     last_name: str
     is_active: bool = True
-    organization_id: uuid.UUID | None = Field(None, alias="org_id")
-    role: str | None = None
+<<<<<<< HEAD
+    organization_id: str | uuid.UUID | None = Field(None, alias="org_id")
+    role: UserRole = UserRole.learner
+    phone_number: str | None = None
+    batch: str | None = None
+    roll_number: str | None = None
     created_at: datetime | None = None
 
     model_config = {"populate_by_name": True, "from_attributes": True}
@@ -47,8 +72,11 @@ class UserProfile(BaseModel):
             first_name=user.first_name,
             last_name=user.last_name,
             is_active=user.is_active,
-            org_id=user.org_id,
+            org_id=user.organization_id,
             role=role_name,
+            phone_number=user.phone_number,
+            batch=user.batch,
+            roll_number=user.roll_number,
             created_at=user.created_at,
         )
 
@@ -62,29 +90,56 @@ class PaginatedUsersResponse(BaseModel):
     page_size: int
     total_pages: int
 
+=======
+    organization_id: uuid.UUID | None = None
+    role: str | None = None
+    created_at: datetime | None = None
+
+>>>>>>> 3c40219 (chore: initial commit)
 
 class UserCreateRequest(BaseModel):
     """Schema for creating a new user.
 
+<<<<<<< HEAD
     password is optional — a random password is generated when omitted and
     an invitation e-mail is sent to the new user.
+=======
+    TODO: Add password strength validation.
+>>>>>>> 3c40219 (chore: initial commit)
     """
 
     email: EmailStr
     first_name: str
     last_name: str
-    role: str = "learner"
+<<<<<<< HEAD
+    role: UserRole = UserRole.learner
     password: str | None = None          # generates random + sends email if omitted
-    org_id: uuid.UUID | None = None
+    phone_number: str | None = Field(None, pattern="^[0-9]{10,15}$")
+    batch: str | None = None
+    roll_number: str | None = None
+    org_id: str | uuid.UUID | None = None
     cohort_ids: list[uuid.UUID] = []
 
 
 class UserUpdateRequest(BaseModel):
     """Schema for partially updating a user profile. All fields optional."""
+=======
+    password: str
+    role: str = "learner"
+    organization_id: uuid.UUID | None = None
+
+
+class UserUpdateRequest(BaseModel):
+    """Schema for updating an existing user profile.
+
+    TODO: All fields optional for partial updates.
+    """
+>>>>>>> 3c40219 (chore: initial commit)
 
     first_name: str | None = None
     last_name: str | None = None
     is_active: bool | None = None
+<<<<<<< HEAD
     profile: dict[str, Any] | None = None            # bio, avatar_url, timezone, language …
     learner_preferences: dict[str, Any] | None = None  # email_notifications, dark_mode …
 
@@ -96,6 +151,16 @@ class UserUpdateRequest(BaseModel):
 
 class LearnerPreferences(BaseModel):
     """Schema for learner-specific preferences and settings."""
+=======
+    organization_id: uuid.UUID | None = None
+
+
+class LearnerPreferences(BaseModel):
+    """Schema for learner-specific preferences and settings.
+
+    TODO: Add fields for language, timezone, notification preferences, learning pace.
+    """
+>>>>>>> 3c40219 (chore: initial commit)
 
     language: str = "en"
     timezone: str = "UTC"
@@ -104,6 +169,7 @@ class LearnerPreferences(BaseModel):
     learning_pace: str = "standard"  # slow | standard | fast
 
 
+<<<<<<< HEAD
 # ---------------------------------------------------------------------------
 # Bulk-import schemas
 # ---------------------------------------------------------------------------
@@ -218,6 +284,13 @@ class PaginatedOrgsResponse(BaseModel):
 
 class CohortSchema(BaseModel):
     """Schema for a cohort."""
+=======
+class CohortSchema(BaseModel):
+    """Schema for learner cohort data.
+
+    TODO: Add enrollment window, capacity limits.
+    """
+>>>>>>> 3c40219 (chore: initial commit)
 
     id: uuid.UUID | None = None
     name: str
@@ -226,12 +299,14 @@ class CohortSchema(BaseModel):
     max_capacity: int | None = None
     start_date: datetime | None = None
     end_date: datetime | None = None
+<<<<<<< HEAD
     is_active: bool = True
+    member_count: int = 0
 
     model_config = {"from_attributes": True}
 
     @classmethod
-    def from_cohort(cls, cohort) -> "CohortSchema":
+    def from_cohort(cls, cohort, member_count: int = 0) -> "CohortSchema":
         return cls(
             id=cohort.id,
             name=cohort.name,
@@ -241,6 +316,7 @@ class CohortSchema(BaseModel):
             start_date=cohort.start_date,
             end_date=cohort.end_date,
             is_active=cohort.is_active,
+            member_count=member_count,
         )
 
 
@@ -249,24 +325,26 @@ class CohortCreateRequest(BaseModel):
 
     name: str
     description: str | None = None
-    org_id: uuid.UUID | None = None
+    organization_id: uuid.UUID | None = Field(None, alias="org_id")
     instructor_id: uuid.UUID | None = None
     max_capacity: int | None = None
     start_date: datetime | None = None
     end_date: datetime | None = None
+
+    model_config = {"populate_by_name": True}
 
 
 class CohortUpdateRequest(BaseModel):
     """Payload for partially updating a cohort."""
 
-    name: str | None = None
-    description: str | None = None
-    org_id: uuid.UUID | None = None
+    organization_id: uuid.UUID | None = Field(None, alias="org_id")
     instructor_id: uuid.UUID | None = None
     max_capacity: int | None = None
     start_date: datetime | None = None
     end_date: datetime | None = None
     is_active: bool | None = None
+
+    model_config = {"populate_by_name": True}
 
 
 class CohortMemberRequest(BaseModel):
@@ -341,3 +419,17 @@ class SkillSearchResponse(BaseModel):
 
     total: int
     users: list[UserSkillMatch]
+=======
+
+
+class BulkImportResult(BaseModel):
+    """Schema for bulk import operation results.
+
+    TODO: Include per-row error details.
+    """
+
+    total_rows: int = 0
+    created: int = 0
+    skipped: int = 0
+    errors: list[str] = []
+>>>>>>> 3c40219 (chore: initial commit)

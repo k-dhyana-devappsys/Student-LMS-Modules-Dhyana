@@ -28,7 +28,11 @@ class XPTransaction(BaseModel):
     amount: Mapped[int] = mapped_column(Integer, nullable=False)
     source_event: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+<<<<<<< HEAD
     extended_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+=======
+    metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+>>>>>>> 3c40219 (chore: initial commit)
     awarded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

@@ -49,6 +49,9 @@ alembic/__pycache__/
 
 # AI Eval reports
 eval_reports/
+<<<<<<< HEAD
 
 # Ignore personal planning folder
 Dhyana_Plan/
+=======
+>>>>>>> 3c40219 (chore: initial commit)

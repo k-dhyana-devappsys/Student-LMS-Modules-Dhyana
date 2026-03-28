@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """Global FastAPI dependencies — injected via Depends().
 
 This is the single source of truth for all shared dependencies.
@@ -25,6 +26,21 @@ from src.modules.users.models import User
 async def get_db() -> AsyncIterator[AsyncSession]:
     """Yield a scoped async DB session per request."""
     async with async_session_factory() as session:
+=======
+"""Global FastAPI dependencies — injected via Depends()."""
+
+from collections.abc import AsyncGenerator
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from src.infra.database.session import get_session_factory
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """Provide a transactional scope per request."""
+    session_factory = get_session_factory()
+
+    async with session_factory() as session:
+>>>>>>> 3c40219 (chore: initial commit)
         try:
             yield session
             await session.commit()
@@ -32,6 +48,7 @@ async def get_db() -> AsyncIterator[AsyncSession]:
             await session.rollback()
             raise
 
+<<<<<<< HEAD
 
 # ---------------------------------------------------------------------------
 # Authentication
@@ -133,3 +150,6 @@ def require_permission(permission_name: str):
         return current_user
 
     return permission_checker
+=======
+# TODO: Add get_current_user, get_redis, rate_limiter dependencies
+>>>>>>> 3c40219 (chore: initial commit)

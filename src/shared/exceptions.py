@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 3c40219 (chore: initial commit)
 """Application-level exceptions — mapped to HTTP responses by exception handlers."""
 
 
